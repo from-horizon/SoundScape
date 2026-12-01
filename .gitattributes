@@ -1,0 +1,2 @@
+# Preserve exact release input bytes: offline assets bind raw render-source hashes.
+* -text

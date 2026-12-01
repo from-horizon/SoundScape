@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="SOUNDSCAPE C01 Ivory Archive">
+  <defs>
+    
+    <radialGradient id="C01-screw">
+      <stop stop-color="#DFE5E0"/>
+      <stop offset=".5" stop-color="#727B7C"/>
+      <stop offset=".75" stop-color="#11191A"/>
+      <stop offset="1" stop-color="#A5AFAC"/>
+    </radialGradient>
+    <radialGradient id="C01-screw-dark">
+      <stop stop-color="#6B727D"/>
+      <stop offset=".5" stop-color="#353A42"/>
+      <stop offset=".75" stop-color="#0C0F12"/>
+      <stop offset="1" stop-color="#4A5059"/>
+    </radialGradient>
+    <clipPath id="C01-case-inside">
+      <rect x="36" y="46" width="728" height="400" rx="6" fill="#FFF"/>
+    </clipPath>
+    <linearGradient id="C01-shell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EAE3D4"/>
+      <stop offset="100%" stop-color="#DAD0BC"/>
+    </linearGradient>
+    <clipPath id="C01-label-clip">
+      <rect x="68" y="56" width="664" height="278" rx="8"/>
+    </clipPath>
+    <clipPath id="C01-pill-clip">
+      <rect x="160" y="156" width="480" height="128" rx="64"/>
+    </clipPath>
+  </defs>
+
+  <rect x="20" y="30" width="760" height="440" rx="14" fill="url(#C01-shell)" stroke="#B3A58E" stroke-width="1.6"/>
+  <rect x="28" y="38" width="744" height="424" rx="9" fill="none" stroke="#FFFFFF" stroke-opacity=".62" stroke-width="1.4"/>
+
+  <g clip-path="url(#C01-case-inside)">
+    <!-- Cotton-Paper Archival Label -->
+    <g clip-path="url(#C01-label-clip)">
+      <rect x="68" y="56" width="664" height="278" fill="#FAF7F0"/>
+      <rect x="68" y="56" width="664" height="38" fill="#7D6A58"/>
+      <rect x="68" y="94" width="664" height="3" fill="#8C7967"/>
+
+      <text x="92" y="80" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" letter-spacing="2.8" fill="#FCFBF7">ARCHIVE EDITION · C01</text>
+      <text x="708" y="80" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="600" letter-spacing="2" fill="#FCFBF7" opacity=".9">SIDE A · NORMAL 90</text>
+
+      <!-- Editorial Stationery Lines -->
+      <line x1="92" y1="126" x2="588" y2="126" stroke="#D8CEBC" stroke-width="1"/>
+      <line x1="92" y1="143" x2="588" y2="143" stroke="#D8CEBC" stroke-width=".85" stroke-dasharray="3 3"/>
+      <text x="92" y="121" font-family="Georgia,'Times New Roman',serif" font-size="17" font-weight="700" letter-spacing=".5" fill="#332920">Ivory Archive</text>
+      <text x="92" y="139" font-family="Arial,Helvetica,sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.8" fill="#786B5E">FERRIC ARCHIVAL TAPE · INDEX NO. 01 · STEREO</text>
+
+      <!-- Archival Catalog Stamp Box -->
+      <rect x="606" y="106" width="102" height="37" rx="3" fill="none" stroke="#7D6A58" stroke-width="1.1"/>
+      <line x1="657" y1="106" x2="657" y2="143" stroke="#7D6A58" stroke-width=".9"/>
+      <text x="631" y="122" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" font-weight="700" letter-spacing="1" fill="#786B5E">NR</text>
+      <text x="631" y="135" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#7D6A58">IN</text>
+      <text x="682" y="122" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" font-weight="700" letter-spacing="1" fill="#786B5E">EQ</text>
+      <text x="682" y="135" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#7D6A58">120μs</text>
+
+      <text x="92" y="320" font-family="Arial,Helvetica,sans-serif" font-size="8.5" font-weight="600" letter-spacing="2" fill="#786B5E">SOUNDSCAPE / STUDIO ARCHIVE</text>
+      <text x="708" y="320" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="8.5" font-weight="600" letter-spacing="2" fill="#786B5E">LOW NOISE · HIGH OUTPUT</text>
+    </g>
+    <rect x="68" y="56" width="664" height="278" rx="8" fill="none" stroke="#D5CBB8" stroke-width="1.3"/>
+
+    <!-- Stadium Pill Window -->
+    <rect x="160" y="156" width="480" height="128" rx="64" fill="#2A201A" stroke="#7D6A58" stroke-width="1.8"/>
+    <g clip-path="url(#C01-pill-clip)">
+      
+  <g>
+    <circle cx="268" cy="220" r="90" fill="#3A271D" stroke="#1E140F" stroke-width="1.4"/>
+    <circle cx="268" cy="220" r="84" fill="none" stroke="#573C2D" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="78" fill="none" stroke="#573C2D" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="72" fill="none" stroke="#573C2D" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="66" fill="none" stroke="#573C2D" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="60" fill="none" stroke="#573C2D" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="54" fill="none" stroke="#573C2D" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="48" fill="none" stroke="#573C2D" stroke-width=".85" opacity=".45"/>
+    <circle cx="532" cy="220" r="66" fill="#3A271D" stroke="#1E140F" stroke-width="1.4"/>
+    <circle cx="532" cy="220" r="60" fill="none" stroke="#573C2D" stroke-width=".85" opacity=".45"/><circle cx="532" cy="220" r="54" fill="none" stroke="#573C2D" stroke-width=".85" opacity=".45"/><circle cx="532" cy="220" r="48" fill="none" stroke="#573C2D" stroke-width=".85" opacity=".45"/>
+  </g>
+      
+    <g class="cassette-reel" data-reel="left" style="transform-origin:268px 220px">
+      <circle cx="268" cy="220" r="43" fill="#F4EFE4" stroke="#B39B7E" stroke-width="1.8"/>
+      <rect x="266.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(0 268 220)"/><rect x="266.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(60 268 220)"/><rect x="266.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(120 268 220)"/><rect x="266.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(180 268 220)"/><rect x="266.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(240 268 220)"/><rect x="266.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(300 268 220)"/>
+      <circle cx="268" cy="220" r="30.5" fill="#2A221C" stroke="#B39B7E" stroke-width="1.2"/>
+      <path d="M264.4 186.5H271.6V195H264.4Z" fill="#F4EFE4" transform="rotate(0 268 220)"/><path d="M264.4 186.5H271.6V195H264.4Z" fill="#F4EFE4" transform="rotate(60 268 220)"/><path d="M264.4 186.5H271.6V195H264.4Z" fill="#F4EFE4" transform="rotate(120 268 220)"/><path d="M264.4 186.5H271.6V195H264.4Z" fill="#F4EFE4" transform="rotate(180 268 220)"/><path d="M264.4 186.5H271.6V195H264.4Z" fill="#F4EFE4" transform="rotate(240 268 220)"/><path d="M264.4 186.5H271.6V195H264.4Z" fill="#F4EFE4" transform="rotate(300 268 220)"/>
+      <circle cx="268" cy="220" r="22" fill="#1C1612"/>
+    </g>
+      
+    <g class="cassette-reel" data-reel="right" style="transform-origin:532px 220px">
+      <circle cx="532" cy="220" r="43" fill="#F4EFE4" stroke="#B39B7E" stroke-width="1.8"/>
+      <rect x="530.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(24 532 220)"/><rect x="530.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(84 532 220)"/><rect x="530.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(144 532 220)"/><rect x="530.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(204 532 220)"/><rect x="530.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(264 532 220)"/><rect x="530.1" y="180" width="3.8" height="10" rx="1.2" fill="#8B755D" transform="rotate(324 532 220)"/>
+      <circle cx="532" cy="220" r="30.5" fill="#2A221C" stroke="#B39B7E" stroke-width="1.2"/>
+      <path d="M528.4 186.5H535.6V195H528.4Z" fill="#F4EFE4" transform="rotate(0 532 220)"/><path d="M528.4 186.5H535.6V195H528.4Z" fill="#F4EFE4" transform="rotate(60 532 220)"/><path d="M528.4 186.5H535.6V195H528.4Z" fill="#F4EFE4" transform="rotate(120 532 220)"/><path d="M528.4 186.5H535.6V195H528.4Z" fill="#F4EFE4" transform="rotate(180 532 220)"/><path d="M528.4 186.5H535.6V195H528.4Z" fill="#F4EFE4" transform="rotate(240 532 220)"/><path d="M528.4 186.5H535.6V195H528.4Z" fill="#F4EFE4" transform="rotate(300 532 220)"/>
+      <circle cx="532" cy="220" r="22" fill="#1C1612"/>
+    </g>
+      <rect x="342" y="198" width="116" height="44" rx="22" fill="#FAF7F0" stroke="#7D6A58" stroke-width="1.2"/>
+      <line x1="360" y1="220" x2="440" y2="220" stroke="#7D6A58" stroke-opacity=".65" stroke-width="1"/>
+      <path d="M366 215V225M400 213V227M434 215V225" stroke="#7D6A58" stroke-width="1.2"/>
+      <text x="366" y="211" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" font-weight="700" fill="#786B5E">100</text>
+      <text x="400" y="211" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" font-weight="700" fill="#332920">50</text>
+      <text x="434" y="211" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" font-weight="700" fill="#786B5E">0</text>
+      <text x="400" y="236" text-anchor="middle" font-family="Georgia,serif" font-size="8" font-style="italic" fill="#7D6A58">Archive</text>
+    </g>
+    <rect x="160" y="156" width="480" height="128" rx="64" fill="none" stroke="#7D6A58" stroke-width="1.6"/>
+
+    
+  <g>
+    <path d="M190 359H610L642 452H158Z" fill="#DFD5C2" fill-opacity="0.42" stroke="#B3A58E" stroke-opacity="0.45" stroke-width="1.4"/>
+    <path d="M197 367H603L627 442H173Z" fill="none" stroke="#FFFFFF" stroke-opacity=".3"/>
+    <path d="M203 378H597M181 431H619" fill="none" stroke="#B3A58E" stroke-opacity=".2"/>
+    <circle cx="232" cy="412" r="15" fill="#747C78" fill-opacity=".25" stroke="#B3A58E" stroke-opacity=".4"/>
+    <circle cx="232" cy="412" r="11" fill="#2C2621" fill-opacity=".88"/>
+    <circle cx="568" cy="412" r="15" fill="#747C78" fill-opacity=".25" stroke="#B3A58E" stroke-opacity=".4"/>
+    <circle cx="568" cy="412" r="11" fill="#2C2621" fill-opacity=".88"/>
+    <rect x="290" y="402" width="20" height="21" rx="4" fill="#2C2621" opacity=".82" stroke="#F5EFE4" stroke-opacity=".7" stroke-width="1.4"/>
+    <rect x="490" y="402" width="20" height="21" rx="4" fill="#2C2621" opacity=".82" stroke="#F5EFE4" stroke-opacity=".7" stroke-width="1.4"/>
+    <circle cx="400" cy="387" r="8" fill="#58524A"/>
+    <path d="M397 384L403 390" stroke="#D2D6D2" stroke-width="1.5"/>
+  </g>
+  <text x="696" y="450" font-family="Arial,Helvetica,sans-serif" font-size="7" fill="#786B5E" text-anchor="end" letter-spacing="1">SC / C01</text>
+  </g>
+  
+  <g>
+    <circle cx="49" cy="57" r="11.5" fill="url(#C01-screw)" stroke="#3E4646" stroke-opacity=".6"/>
+    <circle cx="49" cy="57" r="7.1" fill="#737B7B"/>
+    <path d="M44.5 52.5L53.5 61.5M53.5 52.5L44.5 61.5" stroke="#202627" stroke-width="2"/>
+    <path d="M45 52L54 61" stroke="#D8DCDA" stroke-opacity=".75" stroke-width=".7"/>
+  </g>
+  <g>
+    <circle cx="751" cy="57" r="11.5" fill="url(#C01-screw)" stroke="#3E4646" stroke-opacity=".6"/>
+    <circle cx="751" cy="57" r="7.1" fill="#737B7B"/>
+    <path d="M746.5 52.5L755.5 61.5M755.5 52.5L746.5 61.5" stroke="#202627" stroke-width="2"/>
+    <path d="M747 52L756 61" stroke="#D8DCDA" stroke-opacity=".75" stroke-width=".7"/>
+  </g>
+  <g>
+    <circle cx="49" cy="442" r="11.5" fill="url(#C01-screw)" stroke="#3E4646" stroke-opacity=".6"/>
+    <circle cx="49" cy="442" r="7.1" fill="#737B7B"/>
+    <path d="M44.5 437.5L53.5 446.5M53.5 437.5L44.5 446.5" stroke="#202627" stroke-width="2"/>
+    <path d="M45 437L54 446" stroke="#D8DCDA" stroke-opacity=".75" stroke-width=".7"/>
+  </g>
+  <g>
+    <circle cx="751" cy="442" r="11.5" fill="url(#C01-screw)" stroke="#3E4646" stroke-opacity=".6"/>
+    <circle cx="751" cy="442" r="7.1" fill="#737B7B"/>
+    <path d="M746.5 437.5L755.5 446.5M755.5 437.5L746.5 446.5" stroke="#202627" stroke-width="2"/>
+    <path d="M747 437L756 446" stroke="#D8DCDA" stroke-opacity=".75" stroke-width=".7"/>
+  </g>
+</svg>

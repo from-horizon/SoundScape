@@ -1,0 +1,33 @@
+import {chromium} from '../work/ui-v11/tools/node_modules/playwright/index.mjs';import sharp from '../work/ui-v11/tools/node_modules/sharp/dist/index.mjs';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import http from 'node:http';import path from 'node:path';
+const out='SOUNDSCAPE-1.1.0';await fs.mkdir(out+'/screenshots',{recursive:true});await fs.mkdir(out+'/validation',{recursive:true});
+const dist=path.resolve('source/dist'),originalSvg=await fs.readFile('source/src/soundscape/brand-icon.svg','utf8');const original=originalSvg.match(/href="([^"]+)"/)[1];
+const nightSvg=await fs.readFile('source/src/soundscape/brand-icon-night.svg','utf8');const nightOriginal=nightSvg.match(/href="([^"]+)"/)[1];
+const originalPixels=await sharp(Buffer.from(nightOriginal.split(',')[1],'base64')).raw().toBuffer();
+function lum(r,g,b){return [r,g,b].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0)}
+
+const tracks=[0,1,2].map(i=>({id:'track-test'+i,albumId:'album-test'+i,title:['红色主题','蓝色主题','无封面回退'][i],artist:'隔离测试',duration:90,format:'WAV',browserPlayable:true,audioUrl:'/test.wav',relativePath:i+'.wav'}));
+const lib={version:1,albums:tracks.map((t,i)=>({id:t.albumId,title:t.title,artist:t.artist,genreId:'test',rawGenres:[],folder:'test',tracks:[t],producers:[],offline:false,...(i<2?{coverUrl:'/cover-'+i+'.png'}:{})})),genres:[],roots:[],scan:{running:false},onlineEnabled:false};
+const colors=await Promise.all(['#db583b','#267ebd'].map(c=>sharp({create:{width:32,height:32,channels:4,background:c}}).png().toBuffer()));
+const wav=await fs.readFile('source/work/ui-v1/audio/First Light.wav');
+const server=http.createServer(async(req,res)=>{const u=req.url.split('?')[0];if(u==='/test.wav'){res.setHeader('Content-Type','audio/wav');return res.end(wav)}if(u.startsWith('/cover-')){if(u==='/cover-0.png')await new Promise(r=>setTimeout(r,350));res.setHeader('Content-Type','image/png');return res.end(colors[u.includes('0')?0:1])}if(u.startsWith('/api/')){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(u==='/api/library'?lib:u==='/api/playlists'?{playlists:[]}:{text:''}))}try{const f=path.resolve(dist,'.'+(u==='/'?'/index.html':u));if(!f.startsWith(dist+path.sep))throw Error();res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.html':'text/html','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(await fs.readFile(f))}catch{res.statusCode=404;res.end()}});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const b=await chromium.launch({channel:'msedge',headless:true,args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1280,height:900}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+async function palette(key){await p.waitForFunction(key=>document.querySelector('.sidebar-brand-icon')?.dataset.palette===key,key);await p.waitForTimeout(350);assert.equal(await p.locator('.sidebar-brand-icon image').count(),1)}
+async function snap(name){await p.locator('.sidebar').screenshot({path:out+'/screenshots/'+name+'.png'})}
+async function play(i){await p.locator('.sidebar [data-route="albums"]').click();await p.locator(`[data-album="album-test${i}"]`).click();await p.locator('[data-play]').first().click();await p.waitForFunction(i=>window.soundscape.player.currentTrack?.id==='track-test'+i,i)}
+try{
+ await p.goto('http://127.0.0.1:'+server.address().port);await p.waitForFunction(()=>window.soundscape?.library.albums.length===3);await palette('original');assert.equal(await p.locator('.sidebar-brand-icon image').getAttribute('href'),original);await snap('01-default-purple-day');
+ await p.locator('[data-action="theme"]').click();await palette('night-original');await snap('02-default-green-night');const green=await p.locator('.sidebar-brand-icon image').getAttribute('href');assert.notEqual(green,original);assert.equal(green,nightOriginal);
+ const darkPixels=await sharp(Buffer.from(green.split(',')[1],'base64')).raw().toBuffer();for(let i=3;i<darkPixels.length;i+=4)assert.equal(darkPixels[i],originalPixels[i]);
+ await p.locator('[data-action="theme"]').click();await palette('original');
+ await play(0);await palette('false:219,88,59');const red=await p.locator('.sidebar-brand-icon image').getAttribute('href');assert.notEqual(red,original);await snap('03-cover-red-day');
+ const before=await p.evaluate(()=>window.soundscape.playbackTime);await p.locator('[data-action="theme"]').click();await palette('true:219,88,59');assert.ok(await p.evaluate(()=>window.soundscape.playbackTime)>=before);await snap('04-cover-red-night');
+ const nightRed=await p.locator('.sidebar-brand-icon image').getAttribute('href');const nightRedPixels=await sharp(Buffer.from(nightRed.split(',')[1],'base64')).raw().toBuffer();
+ let checked=0;for(let i=0;i<nightRedPixels.length;i+=4){if(originalPixels[i+3]<250)continue;assert.ok(lum(nightRedPixels[i],nightRedPixels[i+1],nightRedPixels[i+2])<=lum(originalPixels[i],originalPixels[i+1],originalPixels[i+2])+.006);checked++;}assert.ok(checked>5000);
+
+ await play(2);await palette('night-original');await p.locator('[data-action="theme"]').click();await palette('original');
+ await play(0);await play(1);await palette('false:38,126,189');await p.waitForTimeout(500);assert.equal(await p.locator('.sidebar-brand-icon').getAttribute('data-palette'),'false:38,126,189');await snap('05-cover-blue-day');
+ for(let i=0;i<6;i++)await p.locator('[data-action="theme"]').click();await palette('false:38,126,189');
+ await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await p.locator('.sidebar-brand-icon image').evaluate(n=>getComputedStyle(n).transitionDuration),'0s');
+ const fixed=await p.request.get('http://127.0.0.1:'+server.address().port+'/assets/brand/soundscape-app-icon.png');assert.deepEqual(await fixed.body(),await fs.readFile('source/public-soundscape/assets/brand/soundscape-app-icon.png'));
+ assert.equal(errors.length,0,errors.join('\n'));await fs.writeFile(out+'/validation/adaptive-brand.json',JSON.stringify({dayDefaultMatchesInput:true,nightDefault:'dedicated night source',nightDefaultMatchesInput:true,nightExposureBounded:true,preservedAlpha:true,coverColors:['#db583b','#267ebd'],missingCoverFallback:true,rapidSwitchLatestWins:true,playbackContinues:true,fixedApplicationIcon:true,reducedMotion:true,errors},null,2));console.log('PASS: adaptive brand day/night, covers, fallback, race, alpha, playback, fixed app icon.');
+}finally{await b.close();await new Promise(r=>server.close(r))}

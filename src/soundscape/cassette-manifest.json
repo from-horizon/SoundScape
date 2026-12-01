@@ -1,0 +1,562 @@
+[
+  {
+    "id": "A01",
+    "family": "晶透实验室",
+    "colorway": "紫晶 · 光学",
+    "file": "cassette-A-01-quartz-violet.svg",
+    "shell": "#DCD6F4",
+    "accent": "#6850B5"
+  },
+  {
+    "id": "A02",
+    "family": "晶透实验室",
+    "colorway": "冰蓝 · 光学",
+    "file": "cassette-A-02-icy-blue.svg",
+    "shell": "#CFEBF1",
+    "accent": "#2F7D8E"
+  },
+  {
+    "id": "A03",
+    "family": "晶透实验室",
+    "colorway": "蔷薇 · 光学",
+    "file": "cassette-A-03-rose-quartz.svg",
+    "shell": "#F1DAE3",
+    "accent": "#AE5377"
+  },
+  {
+    "id": "A04",
+    "family": "晶透实验室",
+    "colorway": "烟银 · 光学",
+    "file": "cassette-A-04-smoke-silver.svg",
+    "shell": "#C9CBD5",
+    "accent": "#4F576E"
+  },
+  {
+    "id": "A05",
+    "family": "晶透实验室",
+    "colorway": "青瓷 · 光学",
+    "file": "cassette-A-05-celadon-glass.svg",
+    "shell": "#CDE5DE",
+    "accent": "#2F7D6E"
+  },
+  {
+    "id": "B01",
+    "family": "信号工业",
+    "colorway": "琥珀 · 信号",
+    "file": "cassette-B-01-amber-signal.svg",
+    "shell": "#25252B",
+    "accent": "#F0B64D"
+  },
+  {
+    "id": "B02",
+    "family": "信号工业",
+    "colorway": "钴蓝 · 信号",
+    "file": "cassette-B-02-cobalt-signal.svg",
+    "shell": "#14243A",
+    "accent": "#5E99FA"
+  },
+  {
+    "id": "B03",
+    "family": "信号工业",
+    "colorway": "绯红 · 信号",
+    "file": "cassette-B-03-crimson-signal.svg",
+    "shell": "#2B1C27",
+    "accent": "#ED7885"
+  },
+  {
+    "id": "B04",
+    "family": "信号工业",
+    "colorway": "薄荷 · 信号",
+    "file": "cassette-B-04-mint-signal.svg",
+    "shell": "#1C302D",
+    "accent": "#71D4AF"
+  },
+  {
+    "id": "B05",
+    "family": "信号工业",
+    "colorway": "暖橘 · 信号",
+    "file": "cassette-B-05-braun-orange.svg",
+    "shell": "#22262C",
+    "accent": "#F0713B"
+  },
+  {
+    "id": "C01",
+    "family": "柔纸档案",
+    "colorway": "象牙 · 档案",
+    "file": "cassette-C-01-ivory-archive.svg",
+    "shell": "#EDE7D9",
+    "accent": "#8C7967"
+  },
+  {
+    "id": "C02",
+    "family": "柔纸档案",
+    "colorway": "绯粉 · 档案",
+    "file": "cassette-C-02-blush-archive.svg",
+    "shell": "#F0DDE2",
+    "accent": "#BD8D9B"
+  },
+  {
+    "id": "C03",
+    "family": "柔纸档案",
+    "colorway": "鼠尾草 · 档案",
+    "file": "cassette-C-03-sage-archive.svg",
+    "shell": "#DFE6D8",
+    "accent": "#7D9D82"
+  },
+  {
+    "id": "C04",
+    "family": "柔纸档案",
+    "colorway": "云蓝 · 档案",
+    "file": "cassette-C-04-cloud-archive.svg",
+    "shell": "#DFE6F1",
+    "accent": "#7994B7"
+  },
+  {
+    "id": "C05",
+    "family": "柔纸档案",
+    "colorway": "烟灰 · 档案",
+    "file": "cassette-C-05-ash-archive.svg",
+    "shell": "#D8D8D4",
+    "accent": "#696E73"
+  },
+  {
+    "id": "D01",
+    "family": "霓虹流体",
+    "colorway": "紫外 · 流体",
+    "file": "cassette-D-01-ultraviolet.svg",
+    "shell": "#6A52C2",
+    "accent": "#C4B0FF"
+  },
+  {
+    "id": "D02",
+    "family": "霓虹流体",
+    "colorway": "冰青 · 流体",
+    "file": "cassette-D-02-glacier-cyan.svg",
+    "shell": "#3A97AD",
+    "accent": "#98ECF7"
+  },
+  {
+    "id": "D03",
+    "family": "霓虹流体",
+    "colorway": "日炽 · 流体",
+    "file": "cassette-D-03-solar-orange.svg",
+    "shell": "#D98057",
+    "accent": "#FFC894"
+  },
+  {
+    "id": "D04",
+    "family": "霓虹流体",
+    "colorway": "酸柠 · 流体",
+    "file": "cassette-D-04-acid-lime.svg",
+    "shell": "#7CA468",
+    "accent": "#D8EE85"
+  },
+  {
+    "id": "D05",
+    "family": "霓虹流体",
+    "colorway": "洋红 · 流体",
+    "file": "cassette-D-05-synth-magenta.svg",
+    "shell": "#A63A6E",
+    "accent": "#FFA3D1"
+  },
+  {
+    "id": "E01",
+    "family": "数据机芯",
+    "colorway": "石墨 · 网格",
+    "file": "cassette-E-01-graphite-grid.svg",
+    "shell": "#3F404B",
+    "accent": "#9EA6C9"
+  },
+  {
+    "id": "E02",
+    "family": "数据机芯",
+    "colorway": "钛银 · 网格",
+    "file": "cassette-E-02-titanium-grid.svg",
+    "shell": "#C3C6D0",
+    "accent": "#4F607A"
+  },
+  {
+    "id": "E03",
+    "family": "数据机芯",
+    "colorway": "午夜 · 网格",
+    "file": "cassette-E-03-midnight-grid.svg",
+    "shell": "#273855",
+    "accent": "#5DBCE3"
+  },
+  {
+    "id": "E04",
+    "family": "数据机芯",
+    "colorway": "暖砂 · 网格",
+    "file": "cassette-E-04-sand-grid.svg",
+    "shell": "#CCBBA8",
+    "accent": "#6F5B4C"
+  },
+  {
+    "id": "E05",
+    "family": "数据机芯",
+    "colorway": "松墨 · 网格",
+    "file": "cassette-E-05-pine-telemetry.svg",
+    "shell": "#223831",
+    "accent": "#6EC4A7"
+  },
+  {
+    "id": "F01",
+    "family": "精密金属",
+    "colorway": "钛银 · 精密",
+    "file": "cassette-F01-silver-control-479a19f1.svg",
+    "shell": "#BCC0BE",
+    "accent": "#353C3E"
+  },
+  {
+    "id": "F02",
+    "family": "精密金属",
+    "colorway": "雾白 · 金属",
+    "file": "cassette-F02-ivory-metal-93cd42de.svg",
+    "shell": "#EAE9E1",
+    "accent": "#353C50"
+  },
+  {
+    "id": "G01",
+    "family": "精密金属",
+    "colorway": "雾蓝",
+    "file": "cassette-G01-family-1-e8c73b7a.svg",
+    "shell": "#c7ccd0",
+    "accent": "#3D5362"
+  },
+  {
+    "id": "G02",
+    "family": "精密金属",
+    "colorway": "浅鼠尾草",
+    "file": "cassette-G02-family-1-24364be1.svg",
+    "shell": "#d2d5ce",
+    "accent": "#445848"
+  },
+  {
+    "id": "G03",
+    "family": "精密金属",
+    "colorway": "暖砂",
+    "file": "cassette-G03-family-1-892fcd09.svg",
+    "shell": "#d9cbb3",
+    "accent": "#5D5140"
+  },
+  {
+    "id": "F03",
+    "family": "标准标签",
+    "colorway": "碳黑 · 铬带",
+    "file": "cassette-F03-carbon-chrome-a5fb332c.svg",
+    "shell": "#272B2D",
+    "accent": "#4381B0"
+  },
+  {
+    "id": "F04",
+    "family": "标准标签",
+    "colorway": "信号橙 · 标准",
+    "file": "cassette-F04-signal-orange-3284a009.svg",
+    "shell": "#666C5B",
+    "accent": "#CA630F"
+  },
+  {
+    "id": "G04",
+    "family": "标准标签",
+    "colorway": "橄榄 · 米白",
+    "file": "cassette-G04-family-2-5a460590.svg",
+    "shell": "#3E493B",
+    "accent": "#87936B"
+  },
+  {
+    "id": "G05",
+    "family": "标准标签",
+    "colorway": "藏蓝 · 白",
+    "file": "cassette-G05-family-2-d1c40723.svg",
+    "shell": "#253B50",
+    "accent": "#507D9F"
+  },
+  {
+    "id": "G06",
+    "family": "标准标签",
+    "colorway": "棕黑 · 暖纸",
+    "file": "cassette-G06-family-2-e4bd1b79.svg",
+    "shell": "#3D3430",
+    "accent": "#AD8F70"
+  },
+  {
+    "id": "F05",
+    "family": "椭圆视窗",
+    "colorway": "竞速青 · 制式",
+    "file": "cassette-F05-petrol-stereo-6c82a84d.svg",
+    "shell": "#157A7D",
+    "accent": "#DCE5DF"
+  },
+  {
+    "id": "G07",
+    "family": "椭圆视窗",
+    "colorway": "石墨",
+    "file": "cassette-G07-family-3-6d55ffc8.svg",
+    "shell": "#30383C",
+    "accent": "#CFD8D5"
+  },
+  {
+    "id": "G08",
+    "family": "椭圆视窗",
+    "colorway": "藏蓝",
+    "file": "cassette-G08-family-3-62dd9e38.svg",
+    "shell": "#2C4358",
+    "accent": "#DCE5EA"
+  },
+  {
+    "id": "G09",
+    "family": "椭圆视窗",
+    "colorway": "暖砂 · 黑",
+    "file": "cassette-G09-family-3-97012043.svg",
+    "shell": "#C1B28F",
+    "accent": "#3E4844"
+  },
+  {
+    "id": "G10",
+    "family": "椭圆视窗",
+    "colorway": "酒红 · 米白",
+    "file": "cassette-G10-family-3-8117d805.svg",
+    "shell": "#77414A",
+    "accent": "#E3DCD3"
+  },
+  {
+    "id": "F06",
+    "family": "透明带盘",
+    "colorway": "无色 · 透明",
+    "file": "cassette-F06-clear-spool-f2e29675.svg",
+    "shell": "#DFE4E1",
+    "accent": "#4E5759"
+  },
+  {
+    "id": "G11",
+    "family": "透明带盘",
+    "colorway": "冰蓝",
+    "file": "cassette-G11-family-4-90a4cde8.svg",
+    "shell": "#3D7894",
+    "accent": "#697F87"
+  },
+  {
+    "id": "G12",
+    "family": "透明带盘",
+    "colorway": "橄榄透明",
+    "file": "cassette-G12-family-4-ca02baa3.svg",
+    "shell": "#788848",
+    "accent": "#5F6C4D"
+  },
+  {
+    "id": "G13",
+    "family": "透明带盘",
+    "colorway": "茶褐透明",
+    "file": "cassette-G13-family-4-9e75fd35.svg",
+    "shell": "#9D7258",
+    "accent": "#796451"
+  },
+  {
+    "id": "G14",
+    "family": "透明带盘",
+    "colorway": "烟灰透明",
+    "file": "cassette-G14-family-4-18103437.svg",
+    "shell": "#58626A",
+    "accent": "#607078"
+  },
+  {
+    "id": "F07",
+    "family": "开放卷盘",
+    "colorway": "烟灰 · 合金",
+    "file": "cassette-F07-smoke-alloy-5b55c7bf.svg",
+    "shell": "#879293",
+    "accent": "#D8DFDF"
+  },
+  {
+    "id": "F09",
+    "family": "开放卷盘",
+    "colorway": "琥珀 · 卷盘",
+    "file": "cassette-F09-amber-reel-4661f482.svg",
+    "shell": "#E5E7DF",
+    "accent": "#DEA72F"
+  },
+  {
+    "id": "F10",
+    "family": "开放卷盘",
+    "colorway": "朱红 · 卷盘",
+    "file": "cassette-F10-red-reel-911fd592.svg",
+    "shell": "#E5E8E6",
+    "accent": "#B52F35"
+  },
+  {
+    "id": "G15",
+    "family": "开放卷盘",
+    "colorway": "深海蓝卷盘",
+    "file": "cassette-G15-family-5-91352ac7.svg",
+    "shell": "#DDE3E2",
+    "accent": "#2C627C"
+  },
+  {
+    "id": "G16",
+    "family": "开放卷盘",
+    "colorway": "石墨卷盘",
+    "file": "cassette-G16-family-5-06445f0b.svg",
+    "shell": "#DDE3E2",
+    "accent": "#606C70"
+  },
+  {
+    "id": "F08",
+    "family": "暗透平板",
+    "colorway": "紫晶 · 暗透",
+    "file": "cassette-F08-violet-shell-1a364b07.svg",
+    "shell": "#8759A6",
+    "accent": "#B88CD8"
+  },
+  {
+    "id": "G17",
+    "family": "暗透平板",
+    "colorway": "石墨",
+    "file": "cassette-G17-family-6-3a7f71ef.svg",
+    "shell": "#30383C",
+    "accent": "#CFD8D5"
+  },
+  {
+    "id": "G18",
+    "family": "暗透平板",
+    "colorway": "藏蓝",
+    "file": "cassette-G18-family-6-73547f20.svg",
+    "shell": "#2C4358",
+    "accent": "#DCE5EA"
+  },
+  {
+    "id": "G19",
+    "family": "暗透平板",
+    "colorway": "竞速青",
+    "file": "cassette-G19-family-6-e5b571c4.svg",
+    "shell": "#187878",
+    "accent": "#D6E8E1"
+  },
+  {
+    "id": "G20",
+    "family": "暗透平板",
+    "colorway": "琥珀暗透",
+    "file": "cassette-G20-family-6-5efb781f.svg",
+    "shell": "#96703A",
+    "accent": "#D6B277"
+  },
+  {
+    "id": "G21",
+    "family": "陶瓷导带",
+    "colorway": "瓷白 · 钴蓝",
+    "file": "cassette-G21-family-7-2b7f52e3.svg",
+    "shell": "#E9E9E1",
+    "accent": "#33548C"
+  },
+  {
+    "id": "G22",
+    "family": "陶瓷导带",
+    "colorway": "暖瓷 · 铜",
+    "file": "cassette-G22-family-7-b893a4b2.svg",
+    "shell": "#E5DDCF",
+    "accent": "#856447"
+  },
+  {
+    "id": "G23",
+    "family": "陶瓷导带",
+    "colorway": "薄荷 · 灰",
+    "file": "cassette-G23-family-7-53846bf7.svg",
+    "shell": "#CDDCD3",
+    "accent": "#4E6E66"
+  },
+  {
+    "id": "G24",
+    "family": "陶瓷导带",
+    "colorway": "雾蓝 · 银",
+    "file": "cassette-G24-family-7-f12e36f9.svg",
+    "shell": "#B5C5CF",
+    "accent": "#38576B"
+  },
+  {
+    "id": "G25",
+    "family": "陶瓷导带",
+    "colorway": "玄黑 · 白",
+    "file": "cassette-G25-family-7-6157e7f6.svg",
+    "shell": "#323A3D",
+    "accent": "#DDE3DE"
+  },
+  {
+    "id": "G26",
+    "family": "透明骨架",
+    "colorway": "无色玻璃",
+    "file": "cassette-G26-family-8-7a01cee4.svg",
+    "shell": "#DFE5E3",
+    "accent": "#768789"
+  },
+  {
+    "id": "G27",
+    "family": "透明骨架",
+    "colorway": "冰蓝玻璃",
+    "file": "cassette-G27-family-8-a09ea83c.svg",
+    "shell": "#50809A",
+    "accent": "#587C92"
+  },
+  {
+    "id": "G28",
+    "family": "透明骨架",
+    "colorway": "烟灰玻璃",
+    "file": "cassette-G28-family-8-c78af030.svg",
+    "shell": "#52606A",
+    "accent": "#4F6571"
+  },
+  {
+    "id": "G29",
+    "family": "透明骨架",
+    "colorway": "茶晶玻璃",
+    "file": "cassette-G29-family-8-74f9b792.svg",
+    "shell": "#AA7B47",
+    "accent": "#927450"
+  },
+  {
+    "id": "G30",
+    "family": "透明骨架",
+    "colorway": "橄榄玻璃",
+    "file": "cassette-G30-family-8-0febef77.svg",
+    "shell": "#788848",
+    "accent": "#62724A"
+  },
+  {
+    "id": "G31",
+    "family": "纸签索引",
+    "colorway": "薄荷 · 白签",
+    "file": "cassette-G31-family-9-7e767676.svg",
+    "shell": "#B4CDBF",
+    "accent": "#516D5C"
+  },
+  {
+    "id": "G32",
+    "family": "纸签索引",
+    "colorway": "米白 · 墨签",
+    "file": "cassette-G32-family-9-7a321055.svg",
+    "shell": "#DAD8CA",
+    "accent": "#545C59"
+  },
+  {
+    "id": "G33",
+    "family": "纸签索引",
+    "colorway": "雾蓝 · 白签",
+    "file": "cassette-G33-family-9-7e931a13.svg",
+    "shell": "#A3BCC9",
+    "accent": "#425F71"
+  },
+  {
+    "id": "G34",
+    "family": "纸签索引",
+    "colorway": "浅紫 · 白签",
+    "file": "cassette-G34-family-9-d3a08afc.svg",
+    "shell": "#C4B2CC",
+    "accent": "#74607E"
+  },
+  {
+    "id": "G35",
+    "family": "纸签索引",
+    "colorway": "暖砂 · 黑签",
+    "file": "cassette-G35-family-9-20fedcf8.svg",
+    "shell": "#C7B799",
+    "accent": "#685A47"
+  }
+]

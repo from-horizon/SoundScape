@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="SOUNDSCAPE B01 Amber Signal">
+  <defs>
+    
+    <radialGradient id="B01-screw">
+      <stop stop-color="#DFE5E0"/>
+      <stop offset=".5" stop-color="#727B7C"/>
+      <stop offset=".75" stop-color="#11191A"/>
+      <stop offset="1" stop-color="#A5AFAC"/>
+    </radialGradient>
+    <radialGradient id="B01-screw-dark">
+      <stop stop-color="#6B727D"/>
+      <stop offset=".5" stop-color="#353A42"/>
+      <stop offset=".75" stop-color="#0C0F12"/>
+      <stop offset="1" stop-color="#4A5059"/>
+    </radialGradient>
+    <clipPath id="B01-case-inside">
+      <rect x="36" y="46" width="728" height="400" rx="6" fill="#FFF"/>
+    </clipPath>
+    <linearGradient id="B01-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2D2E36"/>
+      <stop offset="50%" stop-color="#23242B"/>
+      <stop offset="100%" stop-color="#1A1B20"/>
+    </linearGradient>
+    <clipPath id="B01-bay">
+      <rect x="150" y="144" width="500" height="152" rx="9"/>
+    </clipPath>
+  </defs>
+
+  <rect x="20" y="30" width="760" height="440" rx="14" fill="url(#B01-body)" stroke="#3E414C" stroke-width="1.6"/>
+  <rect x="28" y="38" width="744" height="424" rx="9" fill="none" stroke="#FFFFFF" stroke-opacity=".1" stroke-width="1.2"/>
+
+  <g clip-path="url(#B01-case-inside)">
+    <!-- Studio Anodized Header Faceplate -->
+    <rect x="74" y="56" width="652" height="68" rx="6" fill="#191A20" stroke="#363945" stroke-width="1.2"/>
+    <rect x="74" y="56" width="9" height="68" rx="2" fill="#F0B64D"/>
+    <circle cx="104" cy="80" r="4" fill="#F0B64D"/>
+
+    <text x="118" y="86" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" letter-spacing="2.2" fill="#F2F4F8">AMBER SIGNAL</text>
+    <text x="104" y="108" font-family="Arial,Helvetica,sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.8" fill="#99A0B0">SIGNAL MASTER · B01 · METAL IV · 70μs</text>
+
+    <!-- Compact Segmented VU Meter -->
+    <rect x="538" y="67" width="166" height="46" rx="4" fill="#0D0F14" stroke="#363945" stroke-width="1"/>
+    <rect x="548" y="76" width="9.5" height="14" rx="1.5" fill="#404754" opacity="0.65"/><rect x="562" y="76" width="9.5" height="14" rx="1.5" fill="#404754" opacity="0.65"/><rect x="576" y="76" width="9.5" height="14" rx="1.5" fill="#404754" opacity="0.65"/><rect x="590" y="76" width="9.5" height="14" rx="1.5" fill="#404754" opacity="0.65"/><rect x="604" y="76" width="9.5" height="14" rx="1.5" fill="#404754" opacity="0.65"/><rect x="618" y="76" width="9.5" height="14" rx="1.5" fill="#404754" opacity="0.65"/><rect x="632" y="76" width="9.5" height="14" rx="1.5" fill="#404754" opacity="0.65"/><rect x="646" y="76" width="9.5" height="14" rx="1.5" fill="#F0B64D" opacity="0.95"/><rect x="660" y="76" width="9.5" height="14" rx="1.5" fill="#F0B64D" opacity="0.95"/><rect x="674" y="76" width="9.5" height="14" rx="1.5" fill="#F0B64D" opacity="0.95"/>
+    <text x="548" y="105" font-family="Consolas,monospace" font-size="8" font-weight="700" fill="#7D8696">-20</text>
+    <text x="604" y="105" font-family="Consolas,monospace" font-size="8" font-weight="700" fill="#7D8696">-6</text>
+    <text x="646" y="105" font-family="Consolas,monospace" font-size="8" font-weight="700" fill="#F0B64D">0dB</text>
+    <text x="682" y="105" font-family="Consolas,monospace" font-size="8" font-weight="700" fill="#F0B64D">+3</text>
+
+    <!-- Recessed Studio Monitoring Bay -->
+    <rect x="144" y="138" width="512" height="164" rx="12" fill="#0C0E12" stroke="#363945" stroke-width="1.3"/>
+    <rect x="150" y="144" width="500" height="152" rx="9" fill="#111319"/>
+    <g clip-path="url(#B01-bay)">
+      
+  <g>
+    <circle cx="268" cy="220" r="90" fill="#191B20" stroke="#0A0B0E" stroke-width="1.4"/>
+    <circle cx="268" cy="220" r="84" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="78" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="72" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="66" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="60" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="54" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/><circle cx="268" cy="220" r="48" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/>
+    <circle cx="532" cy="220" r="72" fill="#191B20" stroke="#0A0B0E" stroke-width="1.4"/>
+    <circle cx="532" cy="220" r="66" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/><circle cx="532" cy="220" r="60" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/><circle cx="532" cy="220" r="54" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/><circle cx="532" cy="220" r="48" fill="none" stroke="#2F3440" stroke-width=".85" opacity=".45"/>
+  </g>
+      
+    <g class="cassette-reel" data-reel="left" style="transform-origin:268px 220px">
+      <circle cx="268" cy="220" r="43.5" fill="#343741" stroke="#F0B64D" stroke-width="2"/>
+      <circle cx="268" cy="220" r="39" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width=".8"/>
+      <circle cx="268" cy="185" r="4.5" fill="#0E1014" stroke="#585D6D" stroke-width=".9" transform="rotate(10 268 220)"/><circle cx="268" cy="185" r="4.5" fill="#0E1014" stroke="#585D6D" stroke-width=".9" transform="rotate(130 268 220)"/><circle cx="268" cy="185" r="4.5" fill="#0E1014" stroke="#585D6D" stroke-width=".9" transform="rotate(250 268 220)"/>
+      <circle cx="268" cy="220" r="30.5" fill="#14171C" stroke="#7A8091" stroke-width="1.2"/>
+      <path d="M264.4 186.5H271.6V195H264.4Z" fill="#CFD4DD" transform="rotate(0 268 220)"/><path d="M264.4 186.5H271.6V195H264.4Z" fill="#CFD4DD" transform="rotate(60 268 220)"/><path d="M264.4 186.5H271.6V195H264.4Z" fill="#CFD4DD" transform="rotate(120 268 220)"/><path d="M264.4 186.5H271.6V195H264.4Z" fill="#CFD4DD" transform="rotate(180 268 220)"/><path d="M264.4 186.5H271.6V195H264.4Z" fill="#CFD4DD" transform="rotate(240 268 220)"/><path d="M264.4 186.5H271.6V195H264.4Z" fill="#CFD4DD" transform="rotate(300 268 220)"/>
+      <circle cx="268" cy="220" r="22" fill="#0B0D10"/>
+    </g>
+      
+    <g class="cassette-reel" data-reel="right" style="transform-origin:532px 220px">
+      <circle cx="532" cy="220" r="43.5" fill="#343741" stroke="#F0B64D" stroke-width="2"/>
+      <circle cx="532" cy="220" r="39" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width=".8"/>
+      <circle cx="532" cy="185" r="4.5" fill="#0E1014" stroke="#585D6D" stroke-width=".9" transform="rotate(40 532 220)"/><circle cx="532" cy="185" r="4.5" fill="#0E1014" stroke="#585D6D" stroke-width=".9" transform="rotate(160 532 220)"/><circle cx="532" cy="185" r="4.5" fill="#0E1014" stroke="#585D6D" stroke-width=".9" transform="rotate(280 532 220)"/>
+      <circle cx="532" cy="220" r="30.5" fill="#14171C" stroke="#7A8091" stroke-width="1.2"/>
+      <path d="M528.4 186.5H535.6V195H528.4Z" fill="#CFD4DD" transform="rotate(0 532 220)"/><path d="M528.4 186.5H535.6V195H528.4Z" fill="#CFD4DD" transform="rotate(60 532 220)"/><path d="M528.4 186.5H535.6V195H528.4Z" fill="#CFD4DD" transform="rotate(120 532 220)"/><path d="M528.4 186.5H535.6V195H528.4Z" fill="#CFD4DD" transform="rotate(180 532 220)"/><path d="M528.4 186.5H535.6V195H528.4Z" fill="#CFD4DD" transform="rotate(240 532 220)"/><path d="M528.4 186.5H535.6V195H528.4Z" fill="#CFD4DD" transform="rotate(300 532 220)"/>
+      <circle cx="532" cy="220" r="22" fill="#0B0D10"/>
+    </g>
+      <rect x="344" y="196" width="112" height="48" rx="4" fill="#0B0D12" fill-opacity=".92" stroke="#363945" stroke-width="1"/>
+      <line x1="356" y1="220" x2="444" y2="220" stroke="#596272" stroke-width="1"/>
+      <path d="M358 214V226M379 216V224M400 212V228M421 216V224M442 214V226" stroke="#F0B64D" stroke-width="1.2"/>
+      <text x="400" y="209" text-anchor="middle" font-family="Consolas,monospace" font-size="7.5" font-weight="700" letter-spacing="1.2" fill="#C7CEDB">BIAS 70μs</text>
+      <text x="400" y="238" text-anchor="middle" font-family="Consolas,monospace" font-size="7.5" font-weight="700" letter-spacing="1.4" fill="#F0B64D">C-90 PRO</text>
+    </g>
+    <rect x="150" y="144" width="500" height="152" rx="9" fill="none" stroke="#F0B64D" stroke-opacity=".42" stroke-width="1.1"/>
+
+    <!-- Minimal Side Index Badges -->
+    <rect x="86" y="196" width="40" height="48" rx="4" fill="#191A20" stroke="#363945" stroke-width="1"/>
+    <text x="106" y="219" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#F0B64D">A</text>
+    <text x="106" y="234" text-anchor="middle" font-family="Consolas,monospace" font-size="7" fill="#99A0B0">SIDE</text>
+
+    <rect x="674" y="196" width="40" height="48" rx="4" fill="#191A20" stroke="#363945" stroke-width="1"/>
+    <text x="694" y="219" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#E6E9F0">IV</text>
+    <text x="694" y="234" text-anchor="middle" font-family="Consolas,monospace" font-size="7" fill="#99A0B0">TYPE</text>
+
+    <text x="152" y="325" font-family="Arial,Helvetica,sans-serif" font-size="8.5" letter-spacing="1.6" fill="#99A0B0">SOUNDSCAPE STUDIO REFERENCE</text>
+    <text x="648" y="325" text-anchor="end" font-family="Consolas,monospace" font-size="8.5" letter-spacing="1.4" fill="#F0B64D">90 MIN</text>
+
+    
+  <g>
+    <path d="M190 359H610L642 452H158Z" fill="#1E1F26" fill-opacity="0.68" stroke="#3E414C" stroke-opacity="0.55" stroke-width="1.4"/>
+    <path d="M197 367H603L627 442H173Z" fill="none" stroke="#FFFFFF" stroke-opacity=".3"/>
+    <path d="M203 378H597M181 431H619" fill="none" stroke="#3E414C" stroke-opacity=".2"/>
+    <circle cx="232" cy="412" r="15" fill="#747C78" fill-opacity=".25" stroke="#3E414C" stroke-opacity=".4"/>
+    <circle cx="232" cy="412" r="11" fill="#0A0C10" fill-opacity=".88"/>
+    <circle cx="568" cy="412" r="15" fill="#747C78" fill-opacity=".25" stroke="#3E414C" stroke-opacity=".4"/>
+    <circle cx="568" cy="412" r="11" fill="#0A0C10" fill-opacity=".88"/>
+    <rect x="290" y="402" width="20" height="21" rx="4" fill="#0A0C10" opacity=".82" stroke="#363945" stroke-opacity=".7" stroke-width="1.4"/>
+    <rect x="490" y="402" width="20" height="21" rx="4" fill="#0A0C10" opacity=".82" stroke="#363945" stroke-opacity=".7" stroke-width="1.4"/>
+    <circle cx="400" cy="387" r="8" fill="#2C313A"/>
+    <path d="M397 384L403 390" stroke="#D2D6D2" stroke-width="1.5"/>
+  </g>
+  <text x="696" y="450" font-family="Arial,Helvetica,sans-serif" font-size="7" fill="#99A0B0" text-anchor="end" letter-spacing="1">SC / B01</text>
+  </g>
+  
+  <g>
+    <circle cx="49" cy="57" r="11.5" fill="url(#B01-screw-dark)" stroke="#3E4646" stroke-opacity=".6"/>
+    <circle cx="49" cy="57" r="7.1" fill="#383E47"/>
+    <path d="M44.5 52.5L53.5 61.5M53.5 52.5L44.5 61.5" stroke="#0F1317" stroke-width="2"/>
+    <path d="M45 52L54 61" stroke="#98A1AE" stroke-opacity=".75" stroke-width=".7"/>
+  </g>
+  <g>
+    <circle cx="751" cy="57" r="11.5" fill="url(#B01-screw-dark)" stroke="#3E4646" stroke-opacity=".6"/>
+    <circle cx="751" cy="57" r="7.1" fill="#383E47"/>
+    <path d="M746.5 52.5L755.5 61.5M755.5 52.5L746.5 61.5" stroke="#0F1317" stroke-width="2"/>
+    <path d="M747 52L756 61" stroke="#98A1AE" stroke-opacity=".75" stroke-width=".7"/>
+  </g>
+  <g>
+    <circle cx="49" cy="442" r="11.5" fill="url(#B01-screw-dark)" stroke="#3E4646" stroke-opacity=".6"/>
+    <circle cx="49" cy="442" r="7.1" fill="#383E47"/>
+    <path d="M44.5 437.5L53.5 446.5M53.5 437.5L44.5 446.5" stroke="#0F1317" stroke-width="2"/>
+    <path d="M45 437L54 446" stroke="#98A1AE" stroke-opacity=".75" stroke-width=".7"/>
+  </g>
+  <g>
+    <circle cx="751" cy="442" r="11.5" fill="url(#B01-screw-dark)" stroke="#3E4646" stroke-opacity=".6"/>
+    <circle cx="751" cy="442" r="7.1" fill="#383E47"/>
+    <path d="M746.5 437.5L755.5 446.5M755.5 437.5L746.5 446.5" stroke="#0F1317" stroke-width="2"/>
+    <path d="M747 437L756 446" stroke="#98A1AE" stroke-opacity=".75" stroke-width=".7"/>
+  </g>
+</svg>

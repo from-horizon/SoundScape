@@ -1,0 +1,45 @@
+{
+  "note": "Restore only these runtime/SDK/UI-audio files from the original full 0.8.0 source, official sources in vendor notices, or matching unpacked development runtime. Soundscape does not need legacy GLB or MP4.",
+  "files": [
+    {
+      "path": "public-soundscape/audio/atmosphere.ogg",
+      "sha256": "a7c18ef30f096cae6056ca2db284f820a925fc4e7383bd2bf57f78cd9401dbcf",
+      "bytes": 537407
+    },
+    {
+      "path": "sdk/lib/Microsoft.Web.WebView2.Core.dll",
+      "sha256": "d60e6e94245078cb56e44ebd5f360dc04bf18e460136be93bfc4cfca43b98505",
+      "bytes": 698208
+    },
+    {
+      "path": "sdk/lib/Microsoft.Web.WebView2.WinForms.dll",
+      "sha256": "6a9e6856f23c463783c3afb0ca5d78f56324c86657162ccb16d5227b3233b32a",
+      "bytes": 38752
+    },
+    {
+      "path": "sdk/lib/WebView2Loader.dll",
+      "sha256": "3426dcc55fdfb8b5e7ac623cf33b4ccf283fbf68a0c5a65bddfdb4d749a8abee",
+      "bytes": 194912
+    },
+    {
+      "path": "vendor/ffmpeg/ffmpeg.exe",
+      "sha256": "cc68aa459348b23ac5ba554534cedc8d83e2b60b87505a31291101f220a840a1",
+      "bytes": 131883008
+    },
+    {
+      "path": "vendor/node/node.exe",
+      "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+      "bytes": 93915464
+    },
+    {
+      "path": "vendor/sacd/sacd-ripper-0.3.9.3b-source.zip",
+      "sha256": "5c0b5fa02d71ea4df6150710eb48a4e3a88f6da14e241d5d2ad4c60be5212ab4",
+      "bytes": 5247320
+    },
+    {
+      "path": "vendor/sacd/sacd_extract.exe",
+      "sha256": "f274f0a3845dbe6dfb2db168c0c87b15de3851256a4b5d1a804251bd809be7b3",
+      "bytes": 1579520
+    }
+  ]
+}

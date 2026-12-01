@@ -1,0 +1,20 @@
+name: Bug report
+description: Report playback, library, lyrics or interface problems
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App version and Windows version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected result and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Relevant format, codec and sanitized log or screenshot
+      description: Remove private folder names, lyrics, music files, credentials and personal information. Report security vulnerabilities privately.

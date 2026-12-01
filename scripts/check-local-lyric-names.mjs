@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {localLyricNames} from './local-lyric-names.mjs';
+const entries=names=>names.map(name=>({name,isFile:()=>true}));
+test('CUE Chinese title and artist LRC resolves without crossing into other songs',()=>{const t={title:'不一样(Different)',artist:'陶喆'};assert.deepEqual(localLyricNames(entries(['不一样 - 陶喆.lrc','多谢你 - 陶喆.lrc']),'album.07',t),['不一样 - 陶喆']);assert.deepEqual(localLyricNames(entries(['不一样 - 陶喆.lrc','album.07.lrc']),'album.07',t),['album.07']);assert.deepEqual(localLyricNames(entries(['不一样 - 陶喆.lrc','陶喆 - 不一样.lrc']),'album.07',t),['album.07']);assert.deepEqual(localLyricNames(entries(['不一样 - 陶喆.lrc']),'album.07',{...t,title:'不一样 (Live)'}),['album.07']);});
