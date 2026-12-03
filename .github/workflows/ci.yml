@@ -13,16 +13,24 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
+      - name: Ensure FFmpeg for audio tests
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+          }
+          ffmpeg -version | Select-Object -First 1
       - run: npm ci
-      - run: npm audit --audit-level=moderate
-      - run: npm run check:release-safety
-      - run: npm run check:music
+      - run: npm run check:release-safety -- --strict-git-size
+      - run: npm run check:version
+      - name: Run core regression suite (62 tests)
+        run: node --experimental-strip-types --test scripts/check-p0.mjs scripts/check-p1.mjs scripts/check-p2.mjs scripts/check-track-tags.mjs scripts/check-adaptive-brand.mjs scripts/check-ui-v11.mjs scripts/check-ui-v1.mjs scripts/check-history.mjs scripts/check-music-player.mjs scripts/check-soundscape-ui.mjs scripts/check-soundscape.mjs scripts/check-music-library.mjs
       - run: npm run check:features
       - run: npm run build

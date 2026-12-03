@@ -1,11 +1,12 @@
-import { promises as fs } from 'node:fs'
+import { existsSync, promises as fs } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { spawn } from 'node:child_process'
 
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-export const decoderPath = path.join(project, 'vendor', 'ffmpeg', 'ffmpeg.exe')
+const bundledDecoder = path.join(project, 'vendor', 'ffmpeg', 'ffmpeg.exe')
+export const decoderPath = process.env.FFMPEG || (existsSync(bundledDecoder) ? bundledDecoder : 'ffmpeg')
 export function needsAudioDecode(file, codec = '') {
   return /\.(alac|aif|aiff|ape|wv|wma|dsf|dff|aac|tta|iso)$/i.test(file) ||
     (/\.(m4a|mp4)$/i.test(file) && !/AAC/i.test(codec))
