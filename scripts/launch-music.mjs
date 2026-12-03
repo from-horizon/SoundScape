@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { spawn, spawnSync } from 'node:child_process'
 
 const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-export const SERVICE_ID = 'rhine-local-music'
+export const SERVICE_ID = 'soundscape-local-music'
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const exists = async (file) => fs.access(file).then(() => true, () => false)
 

@@ -88,7 +88,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -Release
 
 ## 数据安全与隐私
 
-- **纯本地运行**：应用索引、歌单、收藏、聆听轨迹与断点状态保存在 `%LOCALAPPDATA%\Rhine Music\music-data-v3`，不上传任何个人曲库或听歌记录。
+- **纯本地运行**：应用索引、歌单、收藏、聆听轨迹与断点状态保存在 `%LOCALAPPDATA%\SoundScape\music-data-v3`（从旧版升级时会自动无损迁移原有数据），不上传任何个人曲库或听歌记录。
 - **音频原文件保护**：常规扫描与播放只读不写；仅在用户主动打开“歌曲资料 → 编辑标签”并勾选显式确认后，才执行无损标签写回。
 
 ---

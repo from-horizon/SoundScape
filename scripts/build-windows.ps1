@@ -18,7 +18,7 @@ $outputDir = if ($OutputDirectory) { [IO.Path]::GetFullPath($OutputDirectory) } 
 $prerenderInput = if ($PrerenderDirectory) { (Resolve-Path -LiteralPath $PrerenderDirectory).Path } else { $null }
 
 if (-not $RuntimeTemplateDir) {
-  $RuntimeTemplateDir = Join-Path $env:LOCALAPPDATA 'RhineLab Music\app-v0.5.0-desktop'
+  $RuntimeTemplateDir = Join-Path $env:LOCALAPPDATA 'SoundScape\app-v1.8.0'
 }
 if (-not $WebView2Dir) {
   $WebView2Dir = if ($env:RHINE_WEBVIEW2_DIR) { $env:RHINE_WEBVIEW2_DIR } else { Join-Path $projectRoot 'sdk\lib' }
@@ -227,13 +227,13 @@ try {
       '/nologo', '/target:winexe', '/platform:x64', '/optimize+', "/out:$stagedExePath",
       "/win32icon:$(Join-Path $projectRoot 'public-soundscape\icons\app.ico')",
       "/win32manifest:$(Join-Path $projectRoot 'app.manifest')",
-      "/resource:$payloadIdentityPath,RhineMusicPayload.sha256",
-      "/resource:$uiZip,RhineMusicUI.zip",
-      "/resource:$uiIdentityPath,RhineMusicUI.sha256",
+      "/resource:$payloadIdentityPath,SoundScapePayload.sha256",
+      "/resource:$uiZip,SoundScapeUI.zip",
+      "/resource:$uiIdentityPath,SoundScapeUI.sha256",
       "/reference:$(Join-Path $WebView2Dir 'Microsoft.Web.WebView2.Core.dll')",
       "/reference:$(Join-Path $WebView2Dir 'Microsoft.Web.WebView2.WinForms.dll')"
     ) + $references + @((Join-Path $projectRoot 'DesktopProgram.cs'))
-    if (!$ExternalPayload) { $arguments += "/resource:$payloadZip,RhineMusicPayload.zip" }
+    if (!$ExternalPayload) { $arguments += "/resource:$payloadZip,SoundScapePayload.zip" }
     & $cscPath @arguments
     if ($LASTEXITCODE -ne 0) { throw 'The Windows desktop executable did not compile.' }
     $versionInfo = (Get-Item -LiteralPath $stagedExePath).VersionInfo

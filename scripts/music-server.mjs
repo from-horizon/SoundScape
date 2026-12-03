@@ -226,7 +226,7 @@ export async function createMusicServer({
       if (route.includes('\0') || route.includes('\\')) return json(response, 400, { error: '无效路径' })
       const get = request.method === 'GET' || request.method === 'HEAD'
       if(lazyInit&&!initialized){
-        if(route==='/api/health')return json(response,200,{service:'rhine-local-music',projectDir:PROJECT_DIR,pid:process.pid,ready:false});
+        if(route==='/api/health')return json(response,200,{service:'soundscape-local-music',projectDir:PROJECT_DIR,pid:process.pid,ready:false});
         if(route.startsWith('/api/')){
           if(initializationError){
             if(route==='/api/library'&&Date.now()-initializationFailedAt>=initializationRetryMs){void initialize();return json(response,202,{loading:true});}
@@ -265,7 +265,7 @@ export async function createMusicServer({
         const body=await bodyJson(request)
         return json(response,410,{error:'1.6 已移除在线歌词与封面获取'});
       }
-      if (route === '/api/health' && get) return json(response, 200, { service: 'rhine-local-music', projectDir: PROJECT_DIR, pid: process.pid })
+      if (route === '/api/health' && get) return json(response, 200, { service: 'soundscape-local-music', projectDir: PROJECT_DIR, pid: process.pid })
       if (route === '/api/playback-state') {
         if (get) return json(response, 200, playbackState.get())
         if (request.method === 'PUT' || request.method === 'POST') {
@@ -464,7 +464,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { server, store } = await createMusicServer({lazyInit:true})
   server.on('error', (error) => { console.error(error.message); process.exitCode = 1 })
   server.listen(port, '127.0.0.1', () => {
-    console.log(`Rhine Local Music  http://127.0.0.1:${port}/`)
+    console.log(`SoundScape Local Music  http://127.0.0.1:${port}/`)
     console.log(`音乐索引：${store.dataDir}`)
     console.log(`音乐目录：${store.config.roots.join('、') || '尚未配置，在界面添加目录'}`)
   })

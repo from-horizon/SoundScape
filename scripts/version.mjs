@@ -112,7 +112,7 @@ async function synchronize(state, { saveState, changelogEntry } = {}) {
 
   const manifestPath = path.join(root, 'app.manifest')
   const manifest = replaceOne(await readFile(manifestPath, 'utf8'),
-    /(<assemblyIdentity version=")[^"]+(" name="RhineMusic\.Desktop"\s*\/?>)/,
+    /(<assemblyIdentity version=")[^"]+(" name="(?:SoundScape|RhineMusic)\.Desktop"\s*\/?>)/,
     `$1${numericVersion}$2`, 'Windows assembly manifest')
   const buildVersion = `// Generated from version.json by scripts/version.mjs.\nexport const BUILD_VERSION = ${JSON.stringify(version)};\n`
 

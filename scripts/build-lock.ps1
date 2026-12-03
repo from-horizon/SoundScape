@@ -32,7 +32,7 @@ function Enter-RhineBuildLock {
       Start-Sleep -Milliseconds 200
     }
   }
-  throw "Timed out waiting for another Rhine Music package build to finish: $lockPath"
+  throw "Timed out waiting for another SoundScape package build to finish: $lockPath"
 }
 
 function Exit-RhineBuildLock {

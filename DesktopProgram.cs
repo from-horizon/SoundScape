@@ -50,10 +50,42 @@ internal static class Program
 
     private static string GetProductRoot()
     {
-        var overridePath = Environment.GetEnvironmentVariable("RHINE_HOME");
+        var overridePath = Environment.GetEnvironmentVariable("SOUNDSCAPE_HOME");
+        if (string.IsNullOrWhiteSpace(overridePath))
+            overridePath = Environment.GetEnvironmentVariable("RHINE_HOME");
         return string.IsNullOrWhiteSpace(overridePath)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rhine Music")
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SoundScape")
             : Path.GetFullPath(overridePath);
+    }
+
+    private static void CopyDirectoryRecursive(string sourceDir, string destDir)
+    {
+        Directory.CreateDirectory(destDir);
+        foreach (var file in Directory.GetFiles(sourceDir))
+        {
+            var target = Path.Combine(destDir, Path.GetFileName(file));
+            if (!File.Exists(target)) File.Copy(file, target, false);
+        }
+        foreach (var dir in Directory.GetDirectories(sourceDir))
+        {
+            CopyDirectoryRecursive(dir, Path.Combine(destDir, Path.GetFileName(dir)));
+        }
+    }
+
+    private static void MigrateLegacyUserDataIfNeeded()
+    {
+        if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SOUNDSCAPE_HOME"))
+            || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("RHINE_HOME")))
+        {
+            return;
+        }
+        if (Directory.Exists(DataRoot)) return;
+        var legacyDataRoot = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Rhine Music",
+            "music-data-v3");
+        if (!Directory.Exists(legacyDataRoot)) return;
+        try { CopyDirectoryRecursive(legacyDataRoot, DataRoot); } catch { }
     }
 
     private static readonly Stopwatch StartupClock = Stopwatch.StartNew();
@@ -98,8 +130,9 @@ internal static class Program
     private static void Run()
     {
         Directory.CreateDirectory(ProductRoot);
-        using (var activation = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, @"Local\RhineMusicDesktop-Activate-v0.6.0"))
-        using (var launchMutex = new System.Threading.Mutex(false, @"Local\RhineMusicDesktop-v0.6.0"))
+        MigrateLegacyUserDataIfNeeded();
+        using (var activation = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, @"Local\SoundScapeDesktop-Activate-v1"))
+        using (var launchMutex = new System.Threading.Mutex(false, @"Local\SoundScapeDesktop-v1"))
         {
             activationSignal = activation;
             bool ownsMutex;
@@ -210,7 +243,7 @@ internal static class Program
         var uiReady = DesktopUiReady();
         var markerPath = Path.Combine(AppRoot, ".payload-ready");
         string payloadIdentity;
-        using (var identity = typeof(Program).Assembly.GetManifestResourceStream("RhineMusicPayload.sha256"))
+        using (var identity = typeof(Program).Assembly.GetManifestResourceStream("SoundScapePayload.sha256"))
         {
             if (identity == null) throw new InvalidOperationException("安装包缺少资源校验信息。");
             using (var reader = new StreamReader(identity)) payloadIdentity = reader.ReadToEnd().Trim();
@@ -315,7 +348,7 @@ internal static class Program
                 var service = Convert.ToString(health["service"]);
                 var project = Convert.ToString(health["projectDir"]);
                 var pid = Convert.ToInt64(health["pid"]);
-                return service == "rhine-local-music" && PathsEqual(project, AppRoot) && pid > 0
+                return service == "soundscape-local-music" && PathsEqual(project, AppRoot) && pid > 0
                     ? ProbeState.Own : ProbeState.Busy;
             }
         }
@@ -544,7 +577,7 @@ internal static class Program
 
     private static string DesktopUiIdentity()
     {
-        using (var stream = typeof(Program).Assembly.GetManifestResourceStream("RhineMusicUI.sha256"))
+        using (var stream = typeof(Program).Assembly.GetManifestResourceStream("SoundScapeUI.sha256"))
         using (var reader = new StreamReader(stream)) return reader.ReadToEnd().Trim();
     }
 
@@ -565,7 +598,7 @@ internal static class Program
             { SetDllDirectoryW(AppRoot); TraceStartup("desktop-ui-cached"); return; }
 
         Directory.CreateDirectory(AppRoot);
-        using (var resource = typeof(Program).Assembly.GetManifestResourceStream("RhineMusicUI.zip"))
+        using (var resource = typeof(Program).Assembly.GetManifestResourceStream("SoundScapeUI.zip"))
         using (var archive = new ZipArchive(resource, ZipArchiveMode.Read))
         {
             var root = Path.GetFullPath(AppRoot).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
@@ -596,7 +629,7 @@ internal static class Program
 
     private static Stream OpenPayloadStream()
     {
-        var embedded = typeof(Program).Assembly.GetManifestResourceStream("RhineMusicPayload.zip");
+        var embedded = typeof(Program).Assembly.GetManifestResourceStream("SoundScapePayload.zip");
         if (embedded != null) return embedded;
         var file = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "SOUNDSCAPE.resources");
         if (!File.Exists(file)) throw new FileNotFoundException("缺少 SOUNDSCAPE.resources，请保留应用文件夹完整。", file);
@@ -604,7 +637,7 @@ internal static class Program
         try
         {
             string expected;
-            using (var identity = typeof(Program).Assembly.GetManifestResourceStream("RhineMusicPayload.sha256"))
+            using (var identity = typeof(Program).Assembly.GetManifestResourceStream("SoundScapePayload.sha256"))
             using (var reader = new StreamReader(identity)) expected = reader.ReadToEnd().Trim();
             using (var sha = System.Security.Cryptography.SHA256.Create())
             {

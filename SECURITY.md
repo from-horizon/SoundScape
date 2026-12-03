@@ -6,5 +6,5 @@ Please report vulnerabilities using the repository's **Security → Report a vul
 
 The desktop service listens on loopback. Origin/Host checks, cross-site request rejection, JSON-only state-changing APIs, bounded input, file-root checks and separate decoder processes reduce exposure; they do not constitute a penetration-test guarantee. Other local programs running as the same user are outside this boundary. Keep WebView2 and Windows updated.
 
-Optional QQ lookups send the chosen track/album search terms to QQ Music. Audio stays local. Lyrics and cover metadata are stored in `.soundscapemusic` beside the audio when writable, otherwise in the app's user-data directory. Never commit or upload these user caches. No machine translation endpoint or API credential is used.
+SOUNDSCAPE runs purely locally without online lyric/cover scrapers or external API credentials. Audio files remain read-only during normal scanning and playback; metadata tags are written only after explicit user confirmation. Local library indexes, playlists, favorites, and listening history are stored under `%LOCALAPPDATA%\SoundScape\music-data-v3`. Never commit or upload private user data directories.
 
