@@ -44,6 +44,7 @@ export function probeAudio(file) {
         const m = /^([^;#=\[\]]+)=([^]*)$/.exec(line);
         if (m) tags[m[1].toLowerCase()] = m[2].replace(/\\([=;#\\])/g, "$1");
       }
+      const hasAttachedPic = /Video:.*attached pic/i.test(log);
       resolve({
         common: {
           title: tags.title,
@@ -70,7 +71,57 @@ export function probeAudio(file) {
             Number(time[1]) * 3600 + Number(time[2]) * 60 + Number(time[3]),
           lossless: true,
         },
+        hasAttachedPic,
       });
+    });
+  });
+}
+
+/** Extract an embedded cover stream via ffmpeg when music-metadata cannot parse the container. */
+export function extractEmbeddedCoverWithFfmpeg(file, maxBytes = 30 * 1024 * 1024) {
+  return new Promise((resolve) => {
+    const child = spawn(
+      decoderPath,
+      [
+        "-hide_banner",
+        "-nostdin",
+        "-i",
+        file,
+        "-an",
+        "-vframes",
+        "1",
+        "-c:v",
+        "copy",
+        "-f",
+        "image2pipe",
+        "pipe:1",
+      ],
+      { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] },
+    );
+    const chunks = [];
+    let size = 0;
+    let exceeded = false;
+    const timer = setTimeout(() => {
+      exceeded = true;
+      child.kill();
+    }, 15000);
+    child.stdout.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > maxBytes) {
+        exceeded = true;
+        child.kill();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    child.on("error", () => {
+      clearTimeout(timer);
+      resolve(null);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      if (code !== 0 || exceeded || size === 0) return resolve(null);
+      resolve(Buffer.concat(chunks));
     });
   });
 }

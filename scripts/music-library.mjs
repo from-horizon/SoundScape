@@ -7,7 +7,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { promises as fs, existsSync } from 'node:fs'
 import path from 'node:path'
 import { SACDReader } from './sacd.mjs'
-import { probeAudio } from './audio-probe.mjs'
+import { probeAudio, extractEmbeddedCoverWithFfmpeg } from './audio-probe.mjs'
 import { parseFile } from 'music-metadata'
 import { AlbumIntroductionProvider } from './album-introductions.mjs'
 import { decoderPath, needsAudioDecode } from './audio-compat.mjs'
@@ -41,8 +41,115 @@ const pathKey = (file) => {
 }
 const exists = async (file) => { try { await fs.access(file); return true } catch { return false } }
 const timestamp = () => new Date().toISOString()
-// 16：提取 ReplayGain 标签（曲目/专辑增益与峰值）。
-const METADATA_VERSION = 16
+// 17：放宽内嵌封面格式魔数识别、按曲目匹配专辑封面，并在本地音频旁备份封面图片。
+const METADATA_VERSION = 17
+// 移动硬盘休眠唤醒或 USB 刚接入时根目录可能短暂不可用：扫描前做有限重试，离线期间周期性探测恢复。
+const ROOT_READY_RETRY_DELAYS_MS = [700, 1500, 3000, 5000]
+const OFFLINE_ROOT_PROBE_INTERVAL_MS = 8000
+const COVER_CACHE_MAX_BYTES = 30 * 1024 * 1024
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+const STANDARD_ALBUM_COVER = /^(?:cover|folder|front|albumart|album|封面)\.(?:jpe?g|png|webp|gif|bmp)$/i
+
+function detectEmbeddedImageFormat(data, rawFormat) {
+  const bytes = Buffer.isBuffer(data) ? data : data ? Buffer.from(data) : null
+  if (bytes && bytes.length >= 2) {
+    if (bytes[0] === 0xff && bytes[1] === 0xd8) return { mime: 'image/jpeg', extension: '.jpg', verified: true }
+    if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return { mime: 'image/png', extension: '.png', verified: true }
+    if (bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP') return { mime: 'image/webp', extension: '.webp', verified: true }
+    if (bytes.length >= 6 && (bytes.toString('ascii', 0, 6) === 'GIF87a' || bytes.toString('ascii', 0, 6) === 'GIF89a')) return { mime: 'image/gif', extension: '.gif', verified: true }
+    if (bytes.toString('ascii', 0, 2) === 'BM') return { mime: 'image/bmp', extension: '.bmp', verified: true }
+  }
+  const normalizedFormat = typeof rawFormat === 'string' ? rawFormat.trim().toLowerCase() : ''
+  const byMime = {
+    'image/jpeg': { mime: 'image/jpeg', extension: '.jpg', verified: false },
+    'image/jpg': { mime: 'image/jpeg', extension: '.jpg', verified: false },
+    'image/pjpeg': { mime: 'image/jpeg', extension: '.jpg', verified: false },
+    'jpg': { mime: 'image/jpeg', extension: '.jpg', verified: false },
+    'jpeg': { mime: 'image/jpeg', extension: '.jpg', verified: false },
+    'image/png': { mime: 'image/png', extension: '.png', verified: false },
+    'png': { mime: 'image/png', extension: '.png', verified: false },
+    'image/webp': { mime: 'image/webp', extension: '.webp', verified: false },
+    'webp': { mime: 'image/webp', extension: '.webp', verified: false },
+    'image/gif': { mime: 'image/gif', extension: '.gif', verified: false },
+    'gif': { mime: 'image/gif', extension: '.gif', verified: false },
+    'image/bmp': { mime: 'image/bmp', extension: '.bmp', verified: false },
+    'image/x-ms-bmp': { mime: 'image/bmp', extension: '.bmp', verified: false },
+    'image/x-windows-bmp': { mime: 'image/bmp', extension: '.bmp', verified: false },
+    'bmp': { mime: 'image/bmp', extension: '.bmp', verified: false },
+  }
+  return byMime[normalizedFormat] ?? null
+}
+
+function selectEmbeddedPicture(pictures) {
+  if (!Array.isArray(pictures) || !pictures.length) return null
+  const usable = []
+  for (const picture of pictures) {
+    if (!picture?.data?.length || picture.data.length >= 30 * 1024 * 1024) continue
+    const info = detectEmbeddedImageFormat(picture.data, picture.format)
+    if (info) usable.push({ picture, info })
+  }
+  if (!usable.length) return null
+  return usable.find(({ picture }) => /front/i.test(picture.type ?? '')) ?? usable[0]
+}
+
+async function backupEmbeddedCoverBesideAudio({ root, file, singleFile, bytes, extension }) {
+  try {
+    const [actualFile, actualRoot] = await Promise.all([fs.realpath(file), fs.realpath(root)])
+    if (!pathIsWithin(actualRoot, actualFile)) return false
+    const directory = path.dirname(actualFile)
+    const entries = await fs.readdir(directory, { withFileTypes: true })
+    const fileNames = entries.filter((item) => item.isFile()).map((item) => item.name)
+    const fold = (name) => name.normalize('NFKC').toLocaleLowerCase('en-US')
+    let targetName
+    if (singleFile || directory === actualRoot) {
+      const stem = path.parse(actualFile).name
+      const prefix = `${fold(stem)}.cover.`
+      if (fileNames.some((name) => fold(name).startsWith(prefix) && /\.(?:jpe?g|png|webp|gif|bmp)$/i.test(name))) return false
+      targetName = `${stem}.cover${extension}`
+    } else {
+      if (fileNames.some((name) => STANDARD_ALBUM_COVER.test(name))) return false
+      targetName = `cover${extension}`
+    }
+    const target = path.join(directory, targetName)
+    if (!pathIsWithin(actualRoot, target)) return false
+    await fs.writeFile(target, bytes, { flag: 'wx' })
+    return true
+  } catch {
+    return false
+  }
+}
+
+const COVER_EXTENSION_MIME = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.bmp': 'image/bmp' }
+
+/**
+ * Cache a folder-level cover inside the app data directory so it stays available
+ * when a removable drive sleeps, disconnects, or mounts under another letter.
+ * Returns the cached descriptor, or null when the file is not a recognised image.
+ */
+export async function cacheFolderCoverFile(dataDir, file, stat) {
+  let info = stat
+  if (!info) {
+    try { info = await fs.stat(file) } catch { return null }
+  }
+  if (!(info.size > 0) || info.size > COVER_CACHE_MAX_BYTES) return null
+  const version = hash(`${file}:${info.size}:${info.mtimeMs}`)
+  const artworkDir = path.join(path.resolve(dataDir), 'artwork')
+  for (const [extension, mime] of Object.entries(COVER_EXTENSION_MIME)) {
+    const existing = path.join(artworkDir, `${version}${extension}`)
+    if (await exists(existing)) return { path: existing, mime, version, embedded: false }
+  }
+  let bytes
+  try { bytes = await fs.readFile(file) } catch { return null }
+  const detected = detectEmbeddedImageFormat(bytes)
+  if (!detected?.verified) return null
+  const target = path.join(artworkDir, `${version}${detected.extension}`)
+  try {
+    await fs.mkdir(artworkDir, { recursive: true })
+    if (!(await exists(target))) await fs.writeFile(target, bytes, { mode: 0o600 })
+  } catch { return null }
+  return { path: target, mime: detected.mime, version, embedded: false }
+}
 
 function parseReplayGainDb(value) {
   if (value === undefined || value === null) return undefined
@@ -278,8 +385,13 @@ function combineAlbums(albums) {
     const id = group.isSingle ? `single-${hash(tracks[0]?.id ?? title)}` : albumId(title)
     const folders = unique(sources.map((source) => source.folder).filter(Boolean))
     const roots = unique(tracks.map((track) => track._path && sources.flatMap((source) => source._roots ?? [source._root]).find((root) => root && pathIsWithin(root, track._path))).filter(Boolean))
+    const embeddedTrackCover =
+      tracks.find((track) => !track.offline && track._embeddedCover)?._embeddedCover ??
+      tracks.find((track) => track._embeddedCover)?._embeddedCover
     const coverSources = sources.filter((source) => source._cover && !source.offline).concat(sources.filter((source) => source._cover && source.offline))
     const coverSource = coverSources.find((source) => source._cover.embedded) ?? coverSources[0]
+    const resolvedCover = embeddedTrackCover ?? coverSource?._cover
+    const resolvedCoverRoot = resolvedCover?.embedded ? undefined : (coverSource?._coverRoot ?? coverSource?._root)
     const localGenres = unique(sources.flatMap((album) => album._localGenres ?? []))
     const sameTitleSources = sources.filter((album) => normalizeAlbumName(album.title) === group.key)
     const richest = [...sameTitleSources].sort((a, b) => (b.online?.checkedAt ?? '').localeCompare(a.online?.checkedAt ?? ''))[0]
@@ -303,7 +415,7 @@ function combineAlbums(albums) {
       offline: mergedTracks.every((track) => !!track.offline),
       producers, online: online ?? { status: enrichmentSafe ? 'unqueried' : 'uncertain' },
       _root: roots[0] ?? primary._root, _roots: roots,
-      _cover: coverSource?._cover, _coverRoot: coverSource?._coverRoot ?? coverSource?._root,
+      _cover: resolvedCover, _coverRoot: resolvedCoverRoot,
       _localGenres: localGenres,
       _onlineGenres: enrichmentSafe ? unique(sources.flatMap((album) => album._onlineGenres ?? [])) : [],
       _enrichmentSafe: enrichmentSafe,
@@ -313,9 +425,13 @@ function combineAlbums(albums) {
 }
 
 export class MusicLibraryStore {
-  constructor({ dataDir, defaultRoots = [], metadataParser = parseFile, fetcher = globalThis.fetch, musicBrainzContact = process.env.MUSICBRAINZ_CONTACT, introductionProvider, onChange = () => {} }) {
+  constructor({ dataDir, defaultRoots = [], metadataParser = parseFile, fetcher = globalThis.fetch, musicBrainzContact = process.env.MUSICBRAINZ_CONTACT, introductionProvider, onChange = () => {}, rootRetryDelays = ROOT_READY_RETRY_DELAYS_MS, rootProbeIntervalMs = OFFLINE_ROOT_PROBE_INTERVAL_MS }) {
     this.dataDir = path.resolve(dataDir)
     this.defaultRoots = defaultRoots
+    this.rootRetryDelays = Array.isArray(rootRetryDelays) ? rootRetryDelays : []
+    this.rootProbeIntervalMs = rootProbeIntervalMs
+    this.lastRootProbeAt = 0
+    this.rootProbePromise = null
     this.sacd = new SACDReader(dataDir)
     this.parseFile = metadataParser
     this.fetcher = fetcher
@@ -388,6 +504,41 @@ export class MusicLibraryStore {
     const snapshot = structuredClone(this.index)
     this.saveChain = this.saveChain.catch(() => {}).then(() => writeJsonAtomic(path.join(this.dataDir, 'library-index.json'), snapshot))
     return this.saveChain
+  }
+
+  async statRootDirectory(root) {
+    const stat = await fs.stat(root)
+    if (!stat.isDirectory()) throw new Error('根目录不是文件夹')
+    return stat
+  }
+
+  /**
+   * 之前扫描时离线的根目录（典型场景：外接移动硬盘休眠、刚接入尚未就绪）在后续曲库轮询时
+   * 做一次轻量探测；一旦重新可用就自动触发重扫，不需要用户手动点击“扫描音乐库”。
+   * 探测按 rootProbeIntervalMs 节流，且不会与正在进行的扫描重叠。
+   */
+  async probeOfflineRoots({ force = false } = {}) {
+    if (this.scanPromise) return false
+    if (this.rootProbePromise) return this.rootProbePromise
+    const now = Date.now()
+    if (!force && now - this.lastRootProbeAt < this.rootProbeIntervalMs) return false
+    const offlineRoots = this.config.roots.filter((root) => this.index.roots.find((entry) => entry.path === root)?.status !== 'online')
+    if (!offlineRoots.length) return false
+    this.lastRootProbeAt = now
+    this.rootProbePromise = (async () => {
+      for (const root of offlineRoots) {
+        try {
+          await this.statRootDirectory(root)
+        } catch {
+          continue
+        }
+        // 根目录重新可用：立即在后台重扫，恢复曲目在线状态并刷新封面缓存。
+        void this.scan().catch(() => {})
+        return true
+      }
+      return false
+    })().finally(() => { this.rootProbePromise = null })
+    return this.rootProbePromise
   }
 
   async reloadRules() {
@@ -498,12 +649,29 @@ export class MusicLibraryStore {
         for (const root of this.config.roots) {
           const rootSourceAlbums = []
           try {
-            const stat = await fs.stat(root)
-            if (!stat.isDirectory()) throw new Error('根目录不是文件夹')
-            // Finish enumeration before replacing anything: partial permission
-            // failures must never masquerade as deletions.
-            this.scanStatus.phase = 'enumerating'
-            const { folders, firstLevel } = await walkAlbums(root, (_folder, count) => { this.scanStatus.directories++; this.scanStatus.discovered += count })
+            // 外接移动硬盘休眠唤醒/刚接入时，根目录可能瞬时不可用：按配置的间隔重试若干次再判定离线，
+            // 避免一次 stat 失败就把整库误标为“目录离线”。
+            let enumeration
+            let lastRootError
+            for (let attempt = 0; attempt <= this.rootRetryDelays.length; attempt++) {
+              if (attempt > 0) await wait(Math.max(0, Number(this.rootRetryDelays[attempt - 1]) || 0))
+              const counters = { directories: this.scanStatus.directories, discovered: this.scanStatus.discovered, total: this.scanStatus.total }
+              try {
+                await this.statRootDirectory(root)
+                // Finish enumeration before replacing anything: partial permission
+                // failures must never masquerade as deletions.
+                this.scanStatus.phase = 'enumerating'
+                enumeration = await walkAlbums(root, (_folder, count) => { this.scanStatus.directories++; this.scanStatus.discovered += count })
+                break
+              } catch (error) {
+                lastRootError = error
+                this.scanStatus.directories = counters.directories
+                this.scanStatus.discovered = counters.discovered
+                this.scanStatus.total = counters.total
+              }
+            }
+            if (!enumeration) throw lastRootError
+            const { folders, firstLevel } = enumeration
             this.scanStatus.total += folders.reduce((sum, folder) => sum + folder.tracks.length, 0)
             this.scanStatus.phase = 'reading'
             const results = new Array(folders.length)
@@ -581,10 +749,14 @@ export class MusicLibraryStore {
     let fileCover
     if (entry.cover) {
       const stat = await fs.stat(entry.cover)
-      fileCover = { path: entry.cover, mime: imageMime(entry.cover), version: hash(`${entry.cover}:${stat.size}:${stat.mtimeMs}`), embedded: false }
+      const version = hash(`${entry.cover}:${stat.size}:${stat.mtimeMs}`)
+      // 目录封面也缓存到本地 artwork，移动硬盘休眠或离线时封面仍可显示。
+      const cachedCover = await cacheFolderCoverFile(this.dataDir, entry.cover, stat)
+      fileCover = cachedCover ?? { path: entry.cover, mime: imageMime(entry.cover), version, embedded: false }
     }
     // A single owns its embedded artwork; a matching image is only a fallback.
     let cover = entry.singleFile ? undefined : fileCover
+    let sidecarBackupAttempted = false
     const tracks = []
     for (const file of entry.tracks) {
       this.scanStatus.currentFile = path.basename(file)
@@ -598,7 +770,8 @@ export class MusicLibraryStore {
         this.scanStatus.completed++;this.scanStatus.parsed++;continue;
       }
       const old = previous?.tracks.get(pathKey(file))
-      if (old?._cueStart === undefined && old?._fingerprint === fingerprint && old._metadataVersion === METADATA_VERSION && (cover || old._coverResolved === true) && old.duration > 0 && !old._common?.metadataError && (old._riffTextRead === 2 || path.extname(file).toLowerCase()!=='.wav') && (old._cueMetadataRead || !['.flac','.ape','.wv'].includes(path.extname(file).toLowerCase()))) {
+      const cachedEmbeddedValid = !old?._embeddedCover?.path || await exists(old._embeddedCover.path)
+      if (old?._cueStart === undefined && old?._fingerprint === fingerprint && old._metadataVersion === METADATA_VERSION && cachedEmbeddedValid && (cover || old._coverResolved === true) && old.duration > 0 && !old._common?.metadataError && (old._riffTextRead === 2 || path.extname(file).toLowerCase()!=='.wav') && (old._cueMetadataRead || !['.flac','.ape','.wv'].includes(path.extname(file).toLowerCase()))) {
         tracks.push({ ...old, albumId: id, offline: false })
         if (old._embeddedCover && !cover?.embedded) cover = old._embeddedCover
         this.scanStatus.completed++; this.scanStatus.cached++
@@ -607,12 +780,19 @@ export class MusicLibraryStore {
       this.scanStatus.parsed++
       let metadata
       let metadataError
+      let ffmpegAttachedPic = false
       try {
-        metadata = path.extname(file).toLowerCase()==='.tta' ? await probeAudio(file) : await this.parseFile(file, { duration: true, skipCovers: false })
+        if (path.extname(file).toLowerCase() === '.tta') {
+          metadata = await probeAudio(file)
+          ffmpegAttachedPic = !!metadata.hasAttachedPic
+        } else {
+          metadata = await this.parseFile(file, { duration: true, skipCovers: false })
+        }
       } catch (error) { metadataError = error.message; metadata = { common: {}, format: {} } }
       if (!(metadata.format?.duration > 0) && path.extname(file).toLowerCase() !== '.tta') {
         try {
           const fallback = await probeAudio(file)
+          ffmpegAttachedPic = !!fallback.hasAttachedPic
           metadata = { ...metadata, common: { ...fallback.common, ...metadata.common }, format: { ...metadata.format, ...fallback.format } }
           metadataError = undefined
         } catch (error) { metadataError ||= error.message }
@@ -621,17 +801,24 @@ export class MusicLibraryStore {
       const common = metadata.common ?? {}
       let embedded = null
       {
-        const picture = common.picture?.find((image) => /front/i.test(image.type ?? '')) ?? common.picture?.[0]
-        if (picture?.data?.length && picture.data.length < 30 * 1024 * 1024) {
-          const mime = picture.format === 'image/jpg' ? 'image/jpeg' : picture.format
-          const extension = ({ 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' })[mime]
-          if (extension) {
-            const version = hash(picture.data)
-            const target = path.join(this.dataDir, 'artwork', `${version}${extension}`)
-            await fs.mkdir(path.dirname(target), { recursive: true })
-            if (!(await exists(target))) await fs.writeFile(target, picture.data, { mode: 0o600 })
-            embedded = { path: target, mime, version, embedded: true }
-            if (!cover?.embedded) cover = embedded
+        let selected = selectEmbeddedPicture(common.picture)
+        if (!selected && ffmpegAttachedPic && decoderAvailable) {
+          const extracted = await extractEmbeddedCoverWithFfmpeg(file)
+          const info = extracted ? detectEmbeddedImageFormat(extracted) : null
+          if (extracted && info) selected = { picture: { data: extracted }, info }
+        }
+        if (selected) {
+          const { picture, info } = selected
+          const bytes = Buffer.isBuffer(picture.data) ? picture.data : Buffer.from(picture.data)
+          const version = hash(bytes)
+          const target = path.join(this.dataDir, 'artwork', `${version}${info.extension}`)
+          await fs.mkdir(path.dirname(target), { recursive: true })
+          if (!(await exists(target))) await fs.writeFile(target, bytes, { mode: 0o600 })
+          embedded = { path: target, mime: info.mime, version, embedded: true }
+          if (!cover?.embedded) cover = embedded
+          if (info.verified && (entry.singleFile || !sidecarBackupAttempted)) {
+            sidecarBackupAttempted = true
+            await backupEmbeddedCoverBesideAudio({ root, file, singleFile: !!entry.singleFile, bytes, extension: info.extension })
           }
         }
       }
@@ -689,7 +876,7 @@ export class MusicLibraryStore {
           comments: (common.comment ?? []).map((comment) => typeof comment === 'string' ? comment : text(comment.text)).filter(Boolean),
           ...(metadataError ? { metadataError } : {}),
         },
-        _embeddedCover: cover && !embedded ? undefined : embedded,
+        _embeddedCover: embedded || undefined,
       })
       this.scanStatus.completed++
     }
@@ -774,6 +961,8 @@ export class MusicLibraryStore {
     const album = this.index.albums.find((entry) => entry.id === id && (entry._roots ?? [entry._root]).some((root) => this.config.roots.includes(root)))
     if (!album?._cover) return null
     if (album._cover.embedded) return { ...album._cover, allowedRoot: this.dataDir }
+    // 已缓存到应用数据目录的目录封面不依赖移动硬盘在线。
+    if (pathKey(album._cover.path).startsWith(pathKey(path.join(this.dataDir, 'artwork')) + path.sep)) return { ...album._cover, allowedRoot: this.dataDir }
     const root = this.config.roots.find((candidate) => pathIsWithin(candidate, album._cover.path))
     return root ? { ...album._cover, allowedRoot: root } : null
   }

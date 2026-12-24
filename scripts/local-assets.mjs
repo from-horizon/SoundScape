@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { localAssetStem } from './local-lyric-names.mjs'
 import { inspectTrackMetadata } from './metadata-review.mjs'
+import { cacheFolderCoverFile } from './music-library.mjs'
 
 const MAX_COVER_BYTES = 15 * 1024 * 1024
 const MAX_LYRIC_BYTES = 1024 * 1024
@@ -98,7 +99,8 @@ export async function saveLocalCover(store, body) {
   await writeFileSafe(target, buffer, { overwrite: overwrite === true, dataDir: store.dataDir })
   const stat = await fs.stat(target)
   const version = createHash('sha256').update(`${target}:${stat.size}:${stat.mtimeMs}`).digest('hex').slice(0, 24)
-  album._cover = { path: target, mime: image.mime, version, embedded: false }
+  // 导入的封面同样缓存进应用数据目录，移动硬盘离线时封面依然可见。
+  album._cover = (await cacheFolderCoverFile(store.dataDir, target, stat)) ?? { path: target, mime: image.mime, version, embedded: false }
   album._coverRoot = rootPath
   store.onChange?.()
   await store.saveIndex()

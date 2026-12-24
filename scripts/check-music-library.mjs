@@ -13,7 +13,7 @@ async function fixture(t, options = {}) {
   t.after(() => fs.rm(temporary, { force: true, recursive: true, maxRetries: 5, retryDelay: 100 }))
   const root = path.join(temporary, 'music')
   await fs.mkdir(root)
-  const store = await new MusicLibraryStore({ dataDir: path.join(temporary, 'index'), defaultRoots: [root], ...options }).init()
+  const store = await new MusicLibraryStore({ dataDir: path.join(temporary, 'index'), defaultRoots: [root], rootRetryDelays: [], ...options }).init()
   return { temporary, root, store }
 }
 
@@ -292,6 +292,46 @@ test('embedded art takes priority over folder art and survives folder cover remo
   assert.deepEqual(await fs.readFile(store.artworkFile(album.id).path), embedded)
 })
 
+test('embedded covers with missing/non-standard MIME are detected by magic bytes, backed up beside audio, and separated per album', async (t) => {
+  const jpegBytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff, 0xd9])
+  const pngBytes = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82])
+  const { root, store } = await fixture(t, {
+    metadataParser: async (file) => {
+      if (file.endsWith('single.mp3')) {
+        return { common: { title: 'Root Single', artist: 'Solo', picture: [{ format: '', data: pngBytes }] }, format: { duration: 60 } }
+      }
+      if (file.endsWith('01.flac')) {
+        return { common: { album: 'Album One', artist: 'Artist A', title: 'Track 1', picture: [{ format: 'JPG', data: jpegBytes }] }, format: { duration: 120 } }
+      }
+      return { common: { album: 'Album Two', artist: 'Artist B', title: 'Track 2', picture: [{ format: 'IMAGE/PNG', data: pngBytes }] }, format: { duration: 120 } }
+    },
+  })
+  const folder = await fakeAlbum(root, 'Mixed', ['01.flac', '02.flac'])
+  await fs.writeFile(path.join(root, 'single.mp3'), Buffer.from('synthetic single'))
+  await store.scan()
+
+  const albums = store.snapshot().albums
+  const albumOne = albums.find((a) => a.title === 'Album One')
+  const albumTwo = albums.find((a) => a.title === 'Album Two')
+  const rootSingle = albums.find((a) => a.tracks.some((t) => t.title === 'Root Single'))
+  assert.ok(albumOne?.coverUrl, 'Album One should recognize embedded JPEG with non-standard format "JPG"')
+  assert.ok(albumTwo?.coverUrl, 'Album Two should recognize embedded PNG with uppercase MIME "IMAGE/PNG"')
+  assert.ok(rootSingle?.coverUrl, 'Root single should recognize embedded PNG with empty MIME')
+  assert.notEqual(albumOne.coverUrl, albumTwo.coverUrl, 'mixed-folder albums should keep their own embedded covers')
+  assert.deepEqual(await fs.readFile(store.artworkFile(albumOne.id).path), jpegBytes)
+  assert.deepEqual(await fs.readFile(store.artworkFile(albumTwo.id).path), pngBytes)
+
+  // Backup cover files should be saved beside audio without overwriting existing covers.
+  assert.deepEqual(await fs.readFile(path.join(folder, 'cover.jpg')), jpegBytes)
+  assert.deepEqual(await fs.readFile(path.join(root, 'single.cover.png')), pngBytes)
+
+  // Deleting the cached artwork in dataDir/artwork/ should self-heal on next scan.
+  const cachedArt = store.artworkFile(albumOne.id).path
+  await fs.unlink(cachedArt)
+  await store.scan()
+  assert.deepEqual(await fs.readFile(store.artworkFile(albumOne.id).path), jpegBytes)
+})
+
 test('manual genres survive rescans and online refresh; editing the rules needs no audio rewrite', async (t) => {
   const { root, store } = await fixture(t, { metadataParser: async () => ({ common: { genre: ['国语流行音乐'], album: 'Album', artist: 'Artist' }, format: {} }) })
   await fakeAlbum(root)
@@ -378,3 +418,78 @@ test('QQ cache fills missing artwork/lyrics on restart while local files take pr
  assert.ok(library.albums[0].coverUrl,'fresh scan discovers flat artwork without the old user-data cache');
  assert.equal((await fetch(freshOrigin+library.albums[0].coverUrl)).status,200);
 });
+
+test('folder covers are cached in app data, survive an offline external drive, and reconnect self-recovers', async (t) => {
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff, 0xd9])
+  const { root, store } = await fixture(t, { metadataParser: async () => ({ common: { album: 'Removable Album', artist: 'Artist' }, format: { duration: 120 } }) })
+  const folder = await fakeAlbum(root, 'Removable Album', ['01.flac'])
+  await fs.writeFile(path.join(folder, 'cover.jpg'), jpeg)
+  await store.scan()
+  let album = store.snapshot().albums[0]
+  assert.ok(album.coverUrl)
+  const descriptor = store.artworkFile(album.id)
+  assert.equal(descriptor.allowedRoot, store.dataDir, 'cached folder cover is served from the app data directory')
+  assert.ok(descriptor.path.startsWith(path.join(store.dataDir, 'artwork')))
+  assert.deepEqual(await fs.readFile(descriptor.path), jpeg)
+
+  // External drive offline: the root is renamed away and rescanned. Tracks go offline, the cover does not disappear.
+  const detached = `${root}-detached`
+  await fs.rename(root, detached)
+  await store.scan()
+  album = store.snapshot().albums[0]
+  assert.equal(store.snapshot().roots[0].status, 'offline')
+  assert.equal(album.offline, true)
+  assert.ok(album.coverUrl, 'offline album keeps its cover URL')
+  const offlineCover = store.artworkFile(album.id)
+  assert.equal(offlineCover.allowedRoot, store.dataDir)
+  assert.deepEqual(await fs.readFile(offlineCover.path), jpeg, 'cached cover stays readable while the drive is offline')
+
+  // Drive reconnected: probing the offline root triggers a rescan automatically, without a manual scan.
+  await fs.rename(detached, root)
+  assert.equal(await store.probeOfflineRoots({ force: true }), true, 'a reachable offline root requests a rescan')
+  await store.scanPromise
+  assert.equal(store.snapshot().roots[0].status, 'online')
+  album = store.snapshot().albums[0]
+  assert.equal(album.offline, false)
+  assert.deepEqual(await fs.readFile(store.artworkFile(album.id).path), jpeg)
+  assert.equal(await store.probeOfflineRoots({ force: true }), false, 'online roots are not probed')
+})
+
+test('a transient root stat failure is retried before the root is marked offline', async (t) => {
+  const { root, store } = await fixture(t, { rootRetryDelays: [10, 10], metadataParser: async () => ({ common: { album: 'Retry Album', artist: 'Artist' }, format: { duration: 100 } }) })
+  await fakeAlbum(root, 'Retry Album')
+  const original = store.statRootDirectory.bind(store)
+  let calls = 0
+  store.statRootDirectory = async (value) => {
+    calls += 1
+    if (calls < 3) throw new Error('UNKNOWN: unknown error, stat (simulated sleeping USB drive)')
+    return original(value)
+  }
+  const snapshot = await store.scan()
+  assert.equal(calls, 3, 'root availability is retried until the drive answers')
+  assert.equal(snapshot.roots[0].status, 'online')
+  assert.equal(snapshot.albums[0].offline, false)
+})
+
+test('polling /api/library recovers a root that becomes available again', async (t) => {
+  const { root, store, temporary } = await fixture(t, { rootRetryDelays: [], rootProbeIntervalMs: 0, metadataParser: async () => ({ common: { album: 'Auto Recover', artist: 'Artist' }, format: { duration: 10 } }) })
+  await fakeAlbum(root, 'Auto Recover')
+  await store.scan()
+  const detached = `${root}-away`
+  await fs.rename(root, detached)
+  await store.scan()
+  assert.equal(store.snapshot().albums[0].offline, true)
+  await fs.rename(detached, root)
+
+  const { server } = await createMusicServer({ store, distDir: temporary, autoScan: false })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => { server.closeAllConnections(); return new Promise((resolve) => server.close(resolve)) })
+  const origin = `http://127.0.0.1:${server.address().port}`
+  const first = await (await fetch(`${origin}/api/library`)).json()
+  assert.equal(first.albums[0].offline, true, 'the first response reflects the saved offline snapshot while the rescan starts')
+
+  for (let i = 0; i < 250 && store.snapshot().albums[0].offline; i++) await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.equal(store.snapshot().roots[0].status, 'online', 'the library poll starts a background rescan once the drive is reachable')
+  const second = await (await fetch(`${origin}/api/library`)).json()
+  assert.equal(second.albums[0].offline, false)
+})

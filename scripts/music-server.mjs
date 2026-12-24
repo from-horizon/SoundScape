@@ -202,6 +202,8 @@ export async function createMusicServer({
   let cachedIndex,cachedKey,cachedBody,cachedEtag;
   async function libraryResponse(request,response){
     await store.reloadRules();void hydrateQQCovers().catch(()=>{});
+    // 外接硬盘重新可用时自动重扫，前端轮询 /api/library 即可无感恢复在线状态。
+    void store.probeOfflineRoots?.().catch(()=>{});
     const key=JSON.stringify([libraryRevision,coverRevision,store.rules,store.config,store.scanStatus,store.enrichStatus,store.introductionsStatus,!!hydrationTask]);
     if(cachedIndex!==store.index||key!==cachedKey||!cachedBody){
       cachedIndex=store.index;cachedKey=key;
@@ -338,7 +340,7 @@ export async function createMusicServer({
         if(value.action!=='instrumental')return json(response,400,{error:'不支持的歌词操作'})
         return json(response,200,await createInstrumentalLyrics(store,metadataCheck[1]))
       }
-      if (route === '/api/library/status' && get) return json(response, 200, { scan: { ...store.scanStatus }, revision:libraryRevision+coverRevision, hydrating:!!hydrationTask })
+      if (route === '/api/library/status' && get) { void store.probeOfflineRoots?.().catch(()=>{}); return json(response, 200, { scan: { ...store.scanStatus }, revision:libraryRevision+coverRevision, hydrating:!!hydrationTask }) }
       if(route==='/api/metadata-migration/status'&&get)return json(response,200,migrationStatus||{running:!!hydrationTask});
       if (route === '/api/library' && get) return await libraryResponse(request,response)
       if (route === '/api/library/scan' && request.method === 'POST') {
