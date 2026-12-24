@@ -18,15 +18,15 @@ using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyTitle("SOUNDSCAPE Desktop")]
 [assembly: AssemblyProduct("SOUNDSCAPE")]
 [assembly: AssemblyDescription("SOUNDSCAPE local music player")]
-[assembly: AssemblyVersion("1.8.0.65534")]
-[assembly: AssemblyFileVersion("1.8.0.65534")]
-[assembly: AssemblyInformationalVersion("1.8.0")]
+[assembly: AssemblyVersion("1.8.1.65534")]
+[assembly: AssemblyFileVersion("1.8.1.65534")]
+[assembly: AssemblyInformationalVersion("1.8.1")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Bong712")]
 
 internal static class Program
 {
     private const string ProductName = "SOUNDSCAPE";
-    private const string AppVersion = "1.8.0";
+    private const string AppVersion = "1.8.1";
     private static int startedProcessId;
     private static System.Threading.EventWaitHandle activationSignal;
     internal static System.Threading.WaitHandle ActivationSignal { get { return activationSignal; } }
