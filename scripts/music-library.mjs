@@ -4,13 +4,13 @@ import {repairRiffMetadata} from './riff-text.mjs'
 import {repairTagText, isGarbledTagText, artistFromFolder, artistFromTitle, artistFromKnownAlbum, artistFromTrackTitle, artistFromFolderName, isPlaceholderArtist} from './tag-repair.mjs'
 import {stripTrackNumber} from './text-normalize.mjs'
 import { createHash, randomUUID } from 'node:crypto'
-import { promises as fs, existsSync } from 'node:fs'
+import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { SACDReader } from './sacd.mjs'
 import { probeAudio, extractEmbeddedCoverWithFfmpeg } from './audio-probe.mjs'
 import { parseFile } from 'music-metadata'
 import { AlbumIntroductionProvider } from './album-introductions.mjs'
-import { decoderPath, needsAudioDecode } from './audio-compat.mjs'
+import { decoderAvailable, needsAudioDecode } from './audio-compat.mjs'
 
 const AUDIO_EXTENSIONS = new Set(['.flac', '.wav', '.m4a', '.mp4', '.alac', '.dsf', '.dff', '.mp3', '.aac', '.aiff', '.aif', '.ogg', '.opus', '.wma', '.ape', '.wv', '.tta', '.iso'])
 const BROWSER_EXTENSIONS = new Set(['.flac', '.wav', '.m4a', '.mp4', '.mp3', '.aac', '.ogg', '.opus'])
@@ -330,7 +330,6 @@ const trackMtimeMs = (track) => {
   }
   return 0
 }
-const decoderAvailable = existsSync(decoderPath)
 const publicTrack = (track) => {
   const { _path, _cueStart, _cueFile, _cueNumber, _embeddedCue, _cueMetadataRead, _riffTextRead, _sacdTrack, _fingerprint, _common, _embeddedCover, _metadataVersion, _singleFile, _albumFallback, _coverResolved, ...visible } = track
   if (!decoderAvailable) return visible

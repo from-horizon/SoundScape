@@ -6,7 +6,27 @@ import { spawn } from 'node:child_process'
 
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const bundledDecoder = path.join(project, 'vendor', 'ffmpeg', 'ffmpeg.exe')
-export const decoderPath = process.env.FFMPEG || (existsSync(bundledDecoder) ? bundledDecoder : 'ffmpeg')
+// Resolve a bare command name against PATH so a system-installed ffmpeg (CI installs
+// one via chocolatey while vendor/ is untracked) is treated as an available decoder.
+function resolveCommand(command) {
+  if (!command) return 'ffmpeg'
+  if (path.isAbsolute(command) || /[\\/]/.test(command)) return command
+  const extensions = process.platform === 'win32'
+    ? (process.env.PATHEXT || '.EXE;.CMD;.BAT;.COM').split(';').filter(Boolean)
+    : ['']
+  for (const directory of (process.env.PATH || '').split(path.delimiter)) {
+    if (!directory) continue
+    for (const extension of extensions) {
+      const name = extension && !command.toLowerCase().endsWith(extension.toLowerCase()) ? command + extension : command
+      const candidate = path.join(directory, name)
+      if (existsSync(candidate)) return candidate
+    }
+  }
+  return command
+}
+const configuredDecoder = process.env.FFMPEG || (existsSync(bundledDecoder) ? bundledDecoder : 'ffmpeg')
+export const decoderPath = resolveCommand(configuredDecoder)
+export const decoderAvailable = existsSync(decoderPath)
 export function needsAudioDecode(file, codec = '') {
   return /\.(alac|aif|aiff|ape|wv|wma|dsf|dff|aac|tta|iso)$/i.test(file) ||
     (/\.(m4a|mp4)$/i.test(file) && !/AAC/i.test(codec))
